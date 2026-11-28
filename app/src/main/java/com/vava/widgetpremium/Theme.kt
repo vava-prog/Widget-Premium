@@ -3,6 +3,9 @@ package com.vava.widgetpremium
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.graphics.Color
 
 /** Bảng màu sáng của ứng dụng: nền trắng xanh xám nhạt, xanh dương chủ đạo. */
@@ -20,7 +23,10 @@ object AppColors {
 
 /** Giao diện sáng cố định (không đổi theo chế độ tối của hệ thống). */
 @Composable
-fun WidgetPremiumTheme(content: @Composable () -> Unit) {
+fun WidgetPremiumTheme(textPercent: Int = AppTextScale.DEFAULT, content: @Composable () -> Unit) {
+    val base = LocalDensity.current
+    val density = Density(base.density, base.fontScale * AppTextScale.factor(textPercent))
+    CompositionLocalProvider(LocalDensity provides density) {
     MaterialTheme(
         colorScheme = lightColorScheme(
             primary = AppColors.Blue,
@@ -43,4 +49,5 @@ fun WidgetPremiumTheme(content: @Composable () -> Unit) {
         ),
         content = content
     )
+    }
 }

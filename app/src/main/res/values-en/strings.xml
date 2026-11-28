@@ -282,4 +282,6 @@
     <string name="dash_now">Now</string>
     <string name="dash_high_low">High %1$d° · Low %2$d°</string>
     <string name="dash_rain_chance">Chance of rain</string>
+    <string name="app_text_size">App text size: %1$d%%</string>
+    <string name="app_text_size_note">This only applies inside the app and combines with the system text size. Widget text size is set in the style section.</string>
 </resources>

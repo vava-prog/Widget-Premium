@@ -36,6 +36,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Slider
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
@@ -67,8 +69,12 @@ class MainActivity : ComponentActivity() {
         DayNightScheduler.scheduleNext(this)
         val startTab = intent?.getIntExtra(EXTRA_TAB, 0) ?: 0
         setContent {
-            WidgetPremiumTheme {
-                AppRoot(startTab)
+            var textPercent by remember { mutableStateOf(AppTextScale.load(this)) }
+            WidgetPremiumTheme(textPercent) {
+                AppRoot(startTab, textPercent) {
+                    textPercent = AppTextScale.clampPercent(it)
+                    AppTextScale.save(this, textPercent)
+                }
             }
         }
     }
@@ -79,7 +85,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun AppRoot(startTab: Int) {
+private fun AppRoot(startTab: Int, textPercent: Int, onTextPercent: (Int) -> Unit) {
     var tab by remember { mutableStateOf(startTab) }
     Scaffold(
         bottomBar = {
@@ -103,7 +109,7 @@ private fun AppRoot(startTab: Int) {
         }
     ) { padding ->
         Surface(Modifier.fillMaxSize().padding(padding), color = MaterialTheme.colorScheme.background) {
-            if (tab == 0) HomeScreen()
+            if (tab == 0) HomeScreen(textPercent, onTextPercent)
             else CalendarScreen(Modifier.verticalScroll(rememberScrollState()))
         }
     }
@@ -111,7 +117,7 @@ private fun AppRoot(startTab: Int) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun HomeScreen() {
+private fun HomeScreen(textPercent: Int, onTextPercent: (Int) -> Unit) {
     val context = LocalContext.current
     val steps = listOf(R.string.guide_step1, R.string.guide_step2, R.string.guide_step3)
     var style by remember { mutableStateOf(StyleStore.load(context)) }
@@ -168,6 +174,7 @@ private fun HomeScreen() {
             stickyHeader { Spacer(Modifier.height(0.dp)) }
             item { IconSwitchRow() }
             item { AlertsRow() }
+            item { AppTextSizeCard(textPercent, onTextPercent) }
             item { DiagnosticsCard() }
             item { Text(stringResource(R.string.guide_title), style = MaterialTheme.typography.titleMedium) }
             items(steps.size) { index ->
@@ -235,5 +242,32 @@ private fun requestPinWidget(context: Context, provider: Class<*>) {
         manager.requestPinAppWidget(ComponentName(context, provider), null, null)
     } else {
         Toast.makeText(context, R.string.add_widget_unsupported, Toast.LENGTH_LONG).show()
+    }
+}
+
+/** Chỉnh cỡ chữ của cả ứng dụng (80–130%), áp dụng ngay. */
+@Composable
+private fun AppTextSizeCard(percent: Int, onChange: (Int) -> Unit) {
+    SoftCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.app_text_size, percent), Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold
+                )
+                TextButton(onClick = { onChange(AppTextScale.DEFAULT) }, enabled = percent != AppTextScale.DEFAULT) {
+                    Text(stringResource(R.string.font_reset))
+                }
+            }
+            Slider(
+                value = percent.toFloat(), onValueChange = { onChange(it.toInt()) },
+                valueRange = AppTextScale.MIN.toFloat()..AppTextScale.MAX.toFloat(),
+                steps = (AppTextScale.MAX - AppTextScale.MIN) / AppTextScale.STEP - 1
+            )
+            Text(
+                stringResource(R.string.app_text_size_note),
+                style = MaterialTheme.typography.bodySmall, color = AppColors.Muted
+            )
+        }
     }
 }
