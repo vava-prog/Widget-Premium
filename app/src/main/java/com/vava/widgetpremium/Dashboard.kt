@@ -128,7 +128,7 @@ fun Dashboard() {
         SoftCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.dash_hourly_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = AppColors.Ink)
-                val hours = if (w != null && cityIso != null) Astro.nextHours(w.hourly, cityIso, step = 1, count = 8) else emptyList()
+                val hours = if (w != null && cityIso != null) Astro.nextHours(w.hourly, cityIso, step = 1, count = 24) else emptyList()
                 if (hours.isEmpty()) {
                     Text(stringResource(R.string.dash_hourly_empty), style = MaterialTheme.typography.bodySmall, color = AppColors.Muted)
                 } else {
