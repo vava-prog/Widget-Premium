@@ -49,5 +49,5 @@ GitHub Actions: job `build` dựng APK debug và đăng lên pre-release `latest
 - **Phương án thay thế:** nếu launcher không chạy hoạt ảnh (hoặc người dùng tắt, bật tiết kiệm pin, tắt hoạt ảnh hệ thống), widget vẫn hiện nền bầu trời tĩnh như trước, không lỗi.
 - **Chưa kiểm chứng trên máy thật:** hiệu ứng có chạy lại mỗi lần quay về màn hình chính trên launcher Xiaomi hay không (đã thấy chạy được một lần), và hình dáng hiệu ứng trên các cỡ widget khác nhau. Đổi chế độ tiết kiệm pin chỉ có hiệu lực ở lần cập nhật widget kế tiếp.
 
-## Gói dùng thử/trả phí (làm sẵn, đang tắt)
-`Trial.kt`: logic thuần (trạng thái, số ngày còn lại làm tròn lên) có test `TrialTest`. Công tắc `Trial.ENABLED = false` nên mọi tính năng đang mở. Chưa có xử lý giao dịch; chỉ bật khi đã nối thanh toán thật. Mốc dùng thử chỉ lưu cục bộ.
+## Giấy phép sử dụng
+Ứng dụng miễn phí hoàn toàn: không có gói dùng thử hay trả phí, không xử lý giao dịch.

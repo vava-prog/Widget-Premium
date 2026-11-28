@@ -48,5 +48,5 @@ Mô tả đầy đủ và lộ trình nằm trong `README.md`. Người dùng n�
 ## Kết thúc mỗi bước
 Báo ngắn: đã làm gì, commit nào, CI xanh chưa, phần nào chưa thử trên máy thật, và một bước tiếp theo hợp lý.
 
-## Gói dùng thử/trả phí (nếu làm)
-Làm sẵn nhưng tắt bằng một công tắc hằng số (`ENABLED = false`), logic thuần có test, không xử lý giao dịch. Chỉ bật khi đã nối thanh toán thật.
+## Miễn phí hoàn toàn
+Không làm gói dùng thử hay trả phí (người dùng đã quyết định bỏ).
