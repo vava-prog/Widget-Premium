@@ -23,7 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -99,7 +99,7 @@ fun Dashboard() {
             WeatherHero(
                 city = city.name, tempC = Math.round(w.tempC).toInt(), condition = condition, isDay = isDay,
                 conditionLabel = stringResource(condition.labelRes()), detail = parts.joinToString(" · "),
-                modifier = Modifier.fillMaxWidth().height(200.dp)
+                modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp)
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 MetricTile(R.drawable.ic_humidity, stringResource(R.string.dash_humidity), w.humidity.toString(), "%", Modifier.weight(1f))

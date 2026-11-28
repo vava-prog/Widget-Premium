@@ -120,7 +120,7 @@ fun WeatherIllustration(condition: Condition, isDay: Boolean, modifier: Modifier
             }
             else -> {
                 cloud(w * 0.60f, h * 0.50f, h * 0.30f, 0.95f)
-                cloud(w * 0.88f, h * 0.42f, h * 0.22f)
+                cloud(w * 0.84f, h * 0.42f, h * 0.2f)
                 val drops = when (condition) {
                     Condition.DRIZZLE -> 5
                     Condition.RAIN -> 8
@@ -177,7 +177,7 @@ fun WeatherHero(
                     style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
-            Text("$tempC°", color = Color.White, fontSize = 76.sp, fontWeight = FontWeight.Bold, lineHeight = 84.sp, maxLines = 1)
+            Text("$tempC°", color = Color.White, fontSize = 68.sp, fontWeight = FontWeight.Bold, lineHeight = 74.sp, maxLines = 1)
             Text(
                 condition.emoji(isDay) + " " + conditionLabel, color = Color.White,
                 style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold
