@@ -6,12 +6,20 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:pathData="M4,7H10M16,7H20M4,12H6M12,12H20M4,17H12M18,17H20"
+        android:pathData="M4,7H11M17,7H20M4,12H6.5M11.5,12H20M4,17H12.5M17.5,17H20"
         android:strokeColor="#FF000000"
         android:strokeWidth="1.8"
         android:strokeLineCap="round" />
     <path
-        android:pathData="M13,7A3,3 0 1,0 12.99,7ZM9,12A3,3 0 1,0 8.99,12ZM15,17A3,3 0 1,0 14.99,17Z"
+        android:pathData="M17,7A3,3 0 1,0 11,7A3,3 0 1,0 17,7Z"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.8" />
+    <path
+        android:pathData="M11.5,12A2.5,2.5 0 1,0 6.5,12A2.5,2.5 0 1,0 11.5,12Z"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.8" />
+    <path
+        android:pathData="M17.5,17A2.5,2.5 0 1,0 12.5,17A2.5,2.5 0 1,0 17.5,17Z"
         android:strokeColor="#FF000000"
         android:strokeWidth="1.8" />
 </vector>

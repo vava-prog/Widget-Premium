@@ -148,32 +148,6 @@ private fun HomeScreen() {
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item { Box(Modifier.padding(top = 24.dp)) { Dashboard() } }
-            item {
-                Text(
-                    stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            item { Text(stringResource(R.string.home_intro), style = MaterialTheme.typography.bodyLarge) }
-            item {
-                Button(
-                    onClick = { requestPinWidget(context, ClockWidgetProvider::class.java) },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text(stringResource(R.string.btn_add_widget)) }
-            }
-            item {
-                Button(
-                    onClick = { requestPinWidget(context, InfoWidgetProvider::class.java) },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text(stringResource(R.string.btn_add_info_widget)) }
-            }
-            item {
-                Button(
-                    onClick = { requestPinWidget(context, WeekWidgetProvider::class.java) },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text(stringResource(R.string.btn_add_week_widget)) }
-            }
             item { WeatherSection() }
             item {
                 Text(stringResource(R.string.style_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -290,7 +264,21 @@ private fun SettingsSheet(textPercent: Int, onTextPercent: (Int) -> Unit, onDism
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            val context = LocalContext.current
             Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.home_intro), style = MaterialTheme.typography.bodyMedium, color = AppColors.Muted)
+            Button(
+                onClick = { requestPinWidget(context, ClockWidgetProvider::class.java) },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(stringResource(R.string.btn_add_widget)) }
+            Button(
+                onClick = { requestPinWidget(context, InfoWidgetProvider::class.java) },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(stringResource(R.string.btn_add_info_widget)) }
+            Button(
+                onClick = { requestPinWidget(context, WeekWidgetProvider::class.java) },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(stringResource(R.string.btn_add_week_widget)) }
             AppTextSizeCard(textPercent, onTextPercent)
             IconSwitchRow()
             AlertsRow()
