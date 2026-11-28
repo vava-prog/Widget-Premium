@@ -284,4 +284,5 @@
     <string name="dash_rain_chance">Chance of rain</string>
     <string name="app_text_size">App text size: %1$d%%</string>
     <string name="app_text_size_note">This only applies inside the app and combines with the system text size. Widget text size is set in the style section.</string>
+    <string name="settings_title">Settings</string>
 </resources>

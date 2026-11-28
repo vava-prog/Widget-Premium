@@ -36,6 +36,10 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Slider
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
@@ -87,7 +91,19 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AppRoot(startTab: Int, textPercent: Int, onTextPercent: (Int) -> Unit) {
     var tab by remember { mutableStateOf(startTab) }
+    var showSettings by remember { mutableStateOf(false) }
+    if (showSettings) SettingsSheet(textPercent, onTextPercent) { showSettings = false }
     Scaffold(
+        floatingActionButton = {
+            if (tab == 0) {
+                FloatingActionButton(
+                    onClick = { showSettings = true },
+                    containerColor = AppColors.Blue, contentColor = Color.White
+                ) {
+                    Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings_title))
+                }
+            }
+        },
         bottomBar = {
             NavigationBar(containerColor = AppColors.Card, tonalElevation = 6.dp) {
                 val colors = NavigationBarItemDefaults.colors(
@@ -109,7 +125,7 @@ private fun AppRoot(startTab: Int, textPercent: Int, onTextPercent: (Int) -> Uni
         }
     ) { padding ->
         Surface(Modifier.fillMaxSize().padding(padding), color = MaterialTheme.colorScheme.background) {
-            if (tab == 0) HomeScreen(textPercent, onTextPercent)
+            if (tab == 0) HomeScreen()
             else CalendarScreen(Modifier.verticalScroll(rememberScrollState()))
         }
     }
@@ -117,9 +133,8 @@ private fun AppRoot(startTab: Int, textPercent: Int, onTextPercent: (Int) -> Uni
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun HomeScreen(textPercent: Int, onTextPercent: (Int) -> Unit) {
+private fun HomeScreen() {
     val context = LocalContext.current
-    val steps = listOf(R.string.guide_step1, R.string.guide_step2, R.string.guide_step3)
     var style by remember { mutableStateOf(StyleStore.load(context)) }
     val onStyleChange: (WidgetStyle) -> Unit = { new ->
         style = new.sanitized()
@@ -172,15 +187,8 @@ private fun HomeScreen(textPercent: Int, onTextPercent: (Int) -> Unit) {
             item { StyleSection(style, onStyleChange) }
             // Tiêu đề rỗng kế tiếp thay thế khung xem trước, để nó không che các phần phía dưới.
             stickyHeader { Spacer(Modifier.height(0.dp)) }
-            item { IconSwitchRow() }
-            item { AlertsRow() }
-            item { AppTextSizeCard(textPercent, onTextPercent) }
-            item { DiagnosticsCard() }
-            item { Text(stringResource(R.string.guide_title), style = MaterialTheme.typography.titleMedium) }
-            items(steps.size) { index ->
-                Text("${index + 1}. " + stringResource(steps[index]), style = MaterialTheme.typography.bodyMedium)
-            }
-            item { Spacer(Modifier.height(8.dp)) }
+            // Chừa chỗ cho nút cài đặt nổi ở góc dưới bên phải.
+            item { Spacer(Modifier.height(88.dp)) }
         }
     }
 }
@@ -268,6 +276,29 @@ private fun AppTextSizeCard(percent: Int, onChange: (Int) -> Unit) {
                 stringResource(R.string.app_text_size_note),
                 style = MaterialTheme.typography.bodySmall, color = AppColors.Muted
             )
+        }
+    }
+}
+
+/** Gộp các cài đặt ít dùng: cỡ chữ ứng dụng, đổi biểu tượng ngày/đêm, cảnh báo, chẩn đoán, hướng dẫn. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SettingsSheet(textPercent: Int, onTextPercent: (Int) -> Unit, onDismiss: () -> Unit) {
+    val steps = listOf(R.string.guide_step1, R.string.guide_step2, R.string.guide_step3)
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = AppColors.Background) {
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            AppTextSizeCard(textPercent, onTextPercent)
+            IconSwitchRow()
+            AlertsRow()
+            DiagnosticsCard()
+            Text(stringResource(R.string.guide_title), style = MaterialTheme.typography.titleMedium)
+            steps.forEachIndexed { index, res ->
+                Text("${index + 1}. " + stringResource(res), style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }

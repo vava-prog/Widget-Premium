@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon cài đặt dạng thanh trượt, tô màu bằng tint khi dùng. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M4,7H10M16,7H20M4,12H6M12,12H20M4,17H12M18,17H20"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M13,7A3,3 0 1,0 12.99,7ZM9,12A3,3 0 1,0 8.99,12ZM15,17A3,3 0 1,0 14.99,17Z"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.8" />
+</vector>
