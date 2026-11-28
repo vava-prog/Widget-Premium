@@ -11,7 +11,11 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,7 +59,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+        )
         if (WeatherStore.city(this) != null) WeatherScheduler.schedule(this)
         DayNightScheduler.scheduleNext(this)
         val startTab = intent?.getIntExtra(EXTRA_TAB, 0) ?: 0
@@ -76,14 +83,21 @@ private fun AppRoot(startTab: Int) {
     var tab by remember { mutableStateOf(startTab) }
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = tab == 0, onClick = { tab = 0 },
-                    icon = { Text("🏠") }, label = { Text(stringResource(R.string.nav_home)) }
+            NavigationBar(containerColor = AppColors.Card, tonalElevation = 6.dp) {
+                val colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = AppColors.Blue, selectedTextColor = AppColors.Blue,
+                    indicatorColor = AppColors.BlueSoft,
+                    unselectedIconColor = AppColors.Muted, unselectedTextColor = AppColors.Muted
                 )
                 NavigationBarItem(
-                    selected = tab == 1, onClick = { tab = 1 },
-                    icon = { Text("📅") }, label = { Text(stringResource(R.string.nav_calendar)) }
+                    selected = tab == 0, onClick = { tab = 0 }, colors = colors,
+                    icon = { Icon(painterResource(R.drawable.ic_nav_home), null) },
+                    label = { Text(stringResource(R.string.nav_home)) }
+                )
+                NavigationBarItem(
+                    selected = tab == 1, onClick = { tab = 1 }, colors = colors,
+                    icon = { Icon(painterResource(R.drawable.ic_nav_calendar), null) },
+                    label = { Text(stringResource(R.string.nav_calendar)) }
                 )
             }
         }

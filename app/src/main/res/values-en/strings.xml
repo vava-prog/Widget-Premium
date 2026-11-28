@@ -137,12 +137,8 @@
     <string name="style_mode_day">Always light</string>
     <string name="style_mode_night">Always dark</string>
     <string name="style_hint">Changes apply right away to the widgets already on your home screen.</string>
-    <string name="dash_today">Today</string>
-    <string name="dash_date_big">Day %1$d, month %2$d</string>
     <string name="dash_lunar_big">Lunar %1$d/%2$d</string>
     <string name="dash_year_month_day">Year %1$s · Month %2$s · Day %3$s</string>
-    <string name="dash_time">TIME</string>
-    <string name="dash_weather">WEATHER</string>
     <string name="dash_weather_none">Pick a city in the weather section below to see the weather.</string>
     <string name="dash_astro_title">ASTRONOMY</string>
     <string name="dash_sunrise">Sunrise</string>
@@ -276,4 +272,14 @@
     <string name="preview_kind_clock">Clock</string>
     <string name="preview_kind_info">Info</string>
     <string name="preview_kind_week">Week</string>
+    <string name="dash_greeting_morning">Good morning</string>
+    <string name="dash_greeting_afternoon">Good afternoon</string>
+    <string name="dash_greeting_evening">Good evening</string>
+    <string name="dash_humidity">Humidity</string>
+    <string name="dash_wind">Wind</string>
+    <string name="dash_uv">UV index</string>
+    <string name="dash_pressure">Pressure</string>
+    <string name="dash_now">Now</string>
+    <string name="dash_high_low">High %1$d° · Low %2$d°</string>
+    <string name="dash_rain_chance">Chance of rain</string>
 </resources>

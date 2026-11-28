@@ -137,12 +137,8 @@
     <string name="style_mode_day">Luôn sáng</string>
     <string name="style_mode_night">Luôn tối</string>
     <string name="style_hint">Thay đổi được áp dụng ngay cho các widget đang có trên màn hình chính.</string>
-    <string name="dash_today">Hôm nay</string>
-    <string name="dash_date_big">%1$d tháng %2$d</string>
     <string name="dash_lunar_big">%1$d tháng %2$d Âm lịch</string>
     <string name="dash_year_month_day">Năm %1$s · Tháng %2$s · Ngày %3$s</string>
-    <string name="dash_time">THỜI GIAN</string>
-    <string name="dash_weather">THỜI TIẾT</string>
     <string name="dash_weather_none">Chọn thành phố ở mục thời tiết bên dưới để xem thời tiết.</string>
     <string name="dash_astro_title">THÔNG TIN THIÊN VĂN</string>
     <string name="dash_sunrise">Mặt trời mọc</string>
@@ -276,4 +272,14 @@
     <string name="preview_kind_clock">Đồng hồ</string>
     <string name="preview_kind_info">Thông tin</string>
     <string name="preview_kind_week">Lịch tuần</string>
+    <string name="dash_greeting_morning">Chào buổi sáng</string>
+    <string name="dash_greeting_afternoon">Chào buổi chiều</string>
+    <string name="dash_greeting_evening">Chào buổi tối</string>
+    <string name="dash_humidity">Độ ẩm</string>
+    <string name="dash_wind">Gió</string>
+    <string name="dash_uv">Chỉ số UV</string>
+    <string name="dash_pressure">Áp suất</string>
+    <string name="dash_now">Bây giờ</string>
+    <string name="dash_high_low">Cao %1$d° · Thấp %2$d°</string>
+    <string name="dash_rain_chance">Khả năng mưa</string>
 </resources>

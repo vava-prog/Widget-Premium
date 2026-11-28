@@ -25,7 +25,8 @@ data class DayForecast(
     val rainPercent: Int? = null
 )
 
-data class HourForecast(val time: String, val tempC: Double, val code: Int)
+/** Một giờ dự báo; `windKmh` null với dữ liệu lưu từ bản cũ. */
+data class HourForecast(val time: String, val tempC: Double, val code: Int, val windKmh: Double? = null)
 
 data class Weather(
     val tempC: Double,
@@ -37,7 +38,11 @@ data class Weather(
     /** Dự báo từng giờ (giờ địa phương của thành phố). Rỗng với dữ liệu lưu từ bản cũ. */
     val hourly: List<HourForecast> = emptyList(),
     /** Nhiệt độ cảm nhận (°C); null với dữ liệu lưu từ bản cũ. */
-    val feelsC: Double? = null
+    val feelsC: Double? = null,
+    /** Tốc độ gió hiện tại (km/h), áp suất mực nước biển trạm (hPa), chỉ số UV; null với dữ liệu lưu từ bản cũ. */
+    val windKmh: Double? = null,
+    val pressureHpa: Double? = null,
+    val uvIndex: Double? = null
 )
 
 enum class Condition(val emoji: String) {
@@ -123,11 +128,13 @@ object WeatherParsers {
             val time = hourly.optJSONArray("time")
             val temps = hourly.optJSONArray("temperature_2m")
             val codes = hourly.optJSONArray("weather_code")
+            val winds = hourly.optJSONArray("wind_speed_10m")
             if (time != null && temps != null && codes != null) {
                 val n = minOf(time.length(), temps.length(), codes.length())
                 for (i in 0 until n) {
                     if (temps.isNull(i)) continue
-                    hours.add(HourForecast(time.getString(i), temps.getDouble(i), codes.optInt(i, -1)))
+                    val wind = if (winds == null || winds.isNull(i)) null else winds.optDouble(i, Double.NaN).takeIf { !it.isNaN() }
+                    hours.add(HourForecast(time.getString(i), temps.getDouble(i), codes.optInt(i, -1), wind))
                 }
             }
         }
@@ -138,7 +145,10 @@ object WeatherParsers {
             days = days,
             utcOffsetSec = root.optInt("utc_offset_seconds", 0),
             hourly = hours,
-            feelsC = current.optDouble("apparent_temperature", Double.NaN).takeIf { !it.isNaN() }
+            feelsC = current.optDouble("apparent_temperature", Double.NaN).takeIf { !it.isNaN() },
+            windKmh = current.optDouble("wind_speed_10m", Double.NaN).takeIf { !it.isNaN() },
+            pressureHpa = current.optDouble("surface_pressure", Double.NaN).takeIf { !it.isNaN() },
+            uvIndex = current.optDouble("uv_index", Double.NaN).takeIf { !it.isNaN() }
         )
     }
 }

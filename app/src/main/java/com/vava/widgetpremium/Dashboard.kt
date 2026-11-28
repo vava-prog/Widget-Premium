@@ -1,6 +1,7 @@
 package com.vava.widgetpremium
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,9 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +22,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -45,7 +45,7 @@ private fun moonNameRes(p: MoonPhase): Int = when (p) {
     MoonPhase.WANING_CRESCENT -> R.string.moon_waning_crescent
 }
 
-/** Bảng tổng quan ở Trang chủ: ngày dương/âm, giờ, thời tiết, thiên văn, dự báo 24 giờ. Chỉ dùng dữ liệu thật. */
+/** Màn hình chính sáng: lời chào, thẻ thời tiết, chỉ số, dự báo theo giờ, thông tin trong ngày. Chỉ dùng dữ liệu thật. */
 @Composable
 fun Dashboard() {
     val context = LocalContext.current
@@ -68,128 +68,131 @@ fun Dashboard() {
     val sunset = Astro.clockOf(todayForecast?.sunset)
     val dayLength = Astro.dayLengthMinutes(todayForecast?.sunrise, todayForecast?.sunset)
     val moon = Astro.moonPhase(lunar.day)
-    val weekday = today.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()).uppercase(Locale.getDefault())
+    val weekday = today.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
+        .replaceFirstChar { it.titlecase(Locale.getDefault()) }
     val isDay = WidgetUpdater.isDay(context)
+    val greeting = when (now.hour) {
+        in 5..11 -> R.string.dash_greeting_morning
+        in 12..17 -> R.string.dash_greeting_afternoon
+        else -> R.string.dash_greeting_evening
+    }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Card(
-            Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-        ) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "$weekday · ${today.dayOfMonth}/${today.monthValue}/${today.year}",
-                        Modifier.weight(1f), style = MaterialTheme.typography.labelLarge
-                    )
-                    Text(
-                        stringResource(R.string.dash_today),
-                        Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primary)
-                            .padding(horizontal = 12.dp, vertical = 4.dp),
-                        color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelLarge
-                    )
-                }
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(greeting), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = AppColors.Ink)
                 Text(
-                    stringResource(R.string.dash_date_big, today.dayOfMonth, today.monthValue),
-                    fontSize = 34.sp, fontWeight = FontWeight.Bold
+                    "$weekday, ${today.dayOfMonth}/${today.monthValue}/${today.year}",
+                    style = MaterialTheme.typography.bodyMedium, color = AppColors.Muted
                 )
+            }
+            Text(
+                "%02d:%02d".format(now.hour, now.minute), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = AppColors.Blue
+            )
+        }
+
+        if (w != null && city != null) {
+            val condition = Condition.fromWmo(w.code)
+            val parts = mutableListOf<String>()
+            w.feelsC?.let { parts += stringResource(R.string.dash_feels_like, Math.round(it).toInt()) }
+            todayForecast?.let { parts += stringResource(R.string.dash_high_low, Math.round(it.maxC).toInt(), Math.round(it.minC).toInt()) }
+            WeatherHero(
+                city = city.name, tempC = Math.round(w.tempC).toInt(), condition = condition, isDay = isDay,
+                conditionLabel = stringResource(condition.labelRes()), detail = parts.joinToString(" · "),
+                modifier = Modifier.fillMaxWidth().height(200.dp)
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                MetricTile(R.drawable.ic_humidity, stringResource(R.string.dash_humidity), w.humidity.toString(), "%", Modifier.weight(1f))
+                MetricTile(
+                    R.drawable.ic_wind, stringResource(R.string.dash_wind),
+                    w.windKmh?.let { Math.round(it).toString() } ?: "–", if (w.windKmh != null) "km/h" else null, Modifier.weight(1f)
+                )
+                MetricTile(
+                    R.drawable.ic_uv, stringResource(R.string.dash_uv),
+                    w.uvIndex?.let { "%.1f".format(Locale.US, it) } ?: "–", null, Modifier.weight(1f)
+                )
+                MetricTile(
+                    R.drawable.ic_pressure, stringResource(R.string.dash_pressure),
+                    w.pressureHpa?.let { Math.round(it).toString() } ?: "–", if (w.pressureHpa != null) "hPa" else null, Modifier.weight(1f)
+                )
+            }
+        } else {
+            SoftCard(Modifier.fillMaxWidth()) {
+                Text(
+                    stringResource(R.string.dash_weather_none), Modifier.padding(20.dp),
+                    style = MaterialTheme.typography.bodyMedium, color = AppColors.Muted
+                )
+            }
+        }
+
+        SoftCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.dash_hourly_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = AppColors.Ink)
+                val hours = if (w != null && cityIso != null) Astro.nextHours(w.hourly, cityIso, step = 1, count = 8) else emptyList()
+                if (hours.isEmpty()) {
+                    Text(stringResource(R.string.dash_hourly_empty), style = MaterialTheme.typography.bodySmall, color = AppColors.Muted)
+                } else {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        hours.forEachIndexed { i, h ->
+                            val selected = i == 0
+                            Column(
+                                Modifier.width(62.dp).clip(RoundedCornerShape(18.dp))
+                                    .background(if (selected) AppColors.Blue else AppColors.Tile).padding(vertical = 10.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                val fg = if (selected) Color.White else AppColors.Ink
+                                val sub = if (selected) Color.White.copy(alpha = 0.85f) else AppColors.Muted
+                                Text(
+                                    if (selected) stringResource(R.string.dash_now) else h.time.substring(11, 13) + ":00",
+                                    style = MaterialTheme.typography.labelSmall, color = sub, maxLines = 1
+                                )
+                                Text(Condition.fromWmo(h.code).emoji(Astro.isDayAt(h.time, w!!.days)), fontSize = 24.sp)
+                                Text(Math.round(h.tempC).toString() + "°", fontWeight = FontWeight.Bold, color = fg)
+                                Text(
+                                    h.windKmh?.let { Math.round(it).toString() + " km/h" } ?: "–",
+                                    fontSize = 10.sp, color = sub, maxLines = 1, textAlign = TextAlign.Center
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        SoftCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     stringResource(R.string.dash_lunar_big, lunar.day, lunar.month),
-                    style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = AppColors.Blue
                 )
                 Text(
                     stringResource(
                         R.string.dash_year_month_day,
                         LunarCalendar.yearName(lunar.year), VietCalendar.lunarMonthName(lunar), VietCalendar.dayName(today)
                     ),
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium, color = AppColors.Muted
                 )
-                HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.dash_time), style = MaterialTheme.typography.labelMedium)
-                        Text("%02d:%02d".format(now.hour, now.minute), fontSize = 40.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.dash_weather), style = MaterialTheme.typography.labelMedium)
-                        if (w != null && city != null) {
-                            val condition = Condition.fromWmo(w.code)
-                            Text(
-                                condition.emoji(isDay) + " " + Math.round(w.tempC) + "°C",
-                                fontSize = 32.sp, fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                stringResource(condition.labelRes()) + " · " + city.name,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                            w.feelsC?.let {
-                                Text(
-                                    stringResource(R.string.dash_feels_like, Math.round(it).toInt()),
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
-                        } else {
-                            Text(stringResource(R.string.dash_weather_none), style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                }
-            }
-        }
-
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(R.string.dash_astro_title), style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.dash_astro_title), style = MaterialTheme.typography.labelLarge, color = AppColors.Muted, modifier = Modifier.padding(top = 4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    AstroTile("🌅", stringResource(R.string.dash_sunrise), sunrise ?: "–", Modifier.weight(1f))
-                    AstroTile("🌇", stringResource(R.string.dash_sunset), sunset ?: "–", Modifier.weight(1f))
+                    HighlightTile(R.drawable.ic_sunrise, AppColors.Amber, stringResource(R.string.dash_sunrise), sunrise ?: "–", Modifier.weight(1f))
+                    HighlightTile(R.drawable.ic_sunset, AppColors.Orange, stringResource(R.string.dash_sunset), sunset ?: "–", Modifier.weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    AstroTile(moon.emoji, stringResource(R.string.dash_moon), stringResource(moonNameRes(moon)), Modifier.weight(1f))
-                    AstroTile(
-                        "⏳", stringResource(R.string.dash_day_length),
-                        dayLength?.let { stringResource(R.string.dash_day_length_fmt, it / 60, it % 60) } ?: "–",
-                        Modifier.weight(1f)
+                    HighlightTile(
+                        R.drawable.ic_umbrella, AppColors.Blue, stringResource(R.string.dash_rain_chance),
+                        todayForecast?.rainPercent?.let { "$it%" } ?: "–", Modifier.weight(1f)
+                    )
+                    HighlightTile(
+                        R.drawable.ic_daylength, AppColors.Blue, stringResource(R.string.dash_day_length),
+                        dayLength?.let { stringResource(R.string.dash_day_length_fmt, it / 60, it % 60) } ?: "–", Modifier.weight(1f)
                     )
                 }
-                Text(
-                    stringResource(R.string.dash_moon_note),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                HighlightTile(
+                    R.drawable.ic_moon, Color(0xFF7B6FD6), stringResource(R.string.dash_moon),
+                    moon.emoji + " " + stringResource(moonNameRes(moon)), Modifier.fillMaxWidth()
                 )
+                Text(stringResource(R.string.dash_moon_note), style = MaterialTheme.typography.bodySmall, color = AppColors.Muted)
             }
         }
-
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(R.string.dash_hourly_title), style = MaterialTheme.typography.labelLarge)
-                val hours = if (w != null && cityIso != null) Astro.nextHours(w.hourly, cityIso) else emptyList()
-                if (hours.isEmpty()) {
-                    Text(
-                        stringResource(R.string.dash_hourly_empty),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        hours.forEach { h ->
-                            Column(Modifier.width(56.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(h.time.substring(11, 13) + "h", style = MaterialTheme.typography.labelMedium)
-                                Text(Condition.fromWmo(h.code).emoji(Astro.isDayAt(h.time, w!!.days)), fontSize = 26.sp)
-                                Text(Math.round(h.tempC).toString() + "°", fontWeight = FontWeight.SemiBold)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AstroTile(emoji: String, label: String, value: String, modifier: Modifier) {
-    Column(
-        modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        Text("$emoji $label", style = MaterialTheme.typography.bodyMedium)
-        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
     }
 }
