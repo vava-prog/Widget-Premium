@@ -122,6 +122,14 @@
         android:ellipsize="end"
         android:textStyle="bold"
         android:fontFamily="monospace"/>
+                    <ImageView
+                        android:id="@+id/week_refresh"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginLeft="8dp"
+                        android:contentDescription="@string/weather_refresh_desc"
+                        android:padding="2dp"
+                        android:src="@drawable/ic_refresh" />
                 </LinearLayout>
             </LinearLayout>
 

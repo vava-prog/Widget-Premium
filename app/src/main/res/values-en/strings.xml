@@ -291,4 +291,5 @@
     <string name="disp_info_simple">Simple</string>
     <string name="week_date_format_mid">EEE, MMM d</string>
     <string name="week_date_format_short">E, M/d</string>
+    <string name="weather_refresh_desc">Refresh weather</string>
 </resources>

@@ -2,6 +2,7 @@ package com.vava.widgetpremium
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -29,10 +30,18 @@ class WeekWidgetProvider : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
+        if (intent.action == ACTION_REFRESH_WEATHER) {
+            if (WeatherStore.city(context) != null) {
+                WeatherScheduler.refreshNow(context)
+                android.widget.Toast.makeText(context, R.string.weather_refreshing, android.widget.Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
         if (intent.action in REFRESH_ACTIONS) updateAll(context)
     }
 
     companion object {
+        private const val ACTION_REFRESH_WEATHER = "com.vava.widgetpremium.action.WEEK_REFRESH_WEATHER"
         /** Dưới độ cao này (dp) widget dùng cỡ chữ gọn hơn để khối thời tiết và dải giờ không bị cắt. */
         private const val TIGHT_HEIGHT_DP = 168
 
@@ -195,7 +204,7 @@ class WeekWidgetProvider : AppWidgetProvider() {
             views.setTextViewTextSize(R.id.week_date, sp, dateFit.sp)
             val lunarText = context.getString(lunarRes, l.day, l.month)
             val lunarSp = WidgetFont.fitSp(
-                WidgetFont.scaled((if (tight) 12f else 15f) * fill, fontPct), leftAvail - 24f,
+                WidgetFont.scaled((if (tight) 12f else 15f) * fill, fontPct), leftAvail - 24f - 30f,
                 lunarText.length.toFloat(), WidgetFont.TEXT_EM
             )
             views.setTextViewTextSize(R.id.week_lunar, sp, lunarSp)
@@ -205,7 +214,14 @@ class WeekWidgetProvider : AppWidgetProvider() {
                 listOf(R.id.week_time, R.id.week_temp) + DAY.toList(),
                 listOf(R.id.week_sec, R.id.week_date, R.id.week_lunar, R.id.week_city, R.id.week_cond, R.id.week_range) + NAME.toList() + LUNAR.toList()
             )
-            WidgetBackground.applyIconTint(context, views, listOf(R.id.week_lunar_icon, R.id.week_date_icon))
+            WidgetBackground.applyIconTint(context, views, listOf(R.id.week_lunar_icon, R.id.week_date_icon, R.id.week_refresh))
+            // Nút làm mới chỉ hiện khi đã chọn địa điểm thời tiết; chạm để tải dữ liệu mới.
+            views.setViewVisibility(R.id.week_refresh, if (city != null) android.view.View.VISIBLE else android.view.View.GONE)
+            val refreshIntent = Intent(context, WeekWidgetProvider::class.java).setAction(ACTION_REFRESH_WEATHER)
+            views.setOnClickPendingIntent(
+                R.id.week_refresh,
+                PendingIntent.getBroadcast(context, 21, refreshIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            )
             // Khối giờ chiếm tối đa nửa chiều rộng; cỡ chữ lớn thì tự co để không đè sang khối thời tiết.
             WidgetBackground.applyClockSize(context, views, R.id.week_time, (if (tight) 34f else 40f) * fill, splitSeconds = true, availDp = w * 0.5f - 12f)
             WidgetBackground.applySeconds(context, views, R.id.week_sec, (if (tight) 40f else 48f) * fill)
