@@ -71,7 +71,14 @@ class InfoWidgetProvider : AppWidgetProvider() {
 
         private fun update(context: Context, manager: AppWidgetManager, id: Int) {
             val (w, h) = WidgetBackground.sizeDp(manager, id, 250, 200)
-            manager.updateAppWidget(id, buildViews(context, w, h))
+            val views = try {
+                buildViews(context, w, h)
+            } catch (t: Throwable) {
+                // Dựng lỗi thì hiện widget dự phòng thay vì để launcher báo "không tải được tiện ích".
+                android.util.Log.e("WidgetPremium", "Dựng widget info lỗi", t)
+                RemoteViews(context.packageName, R.layout.widget_loading)
+            }
+            manager.updateAppWidget(id, views)
             Diagnostics.markWidgetUpdate(context)
         }
 

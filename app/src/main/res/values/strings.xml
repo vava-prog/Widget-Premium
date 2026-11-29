@@ -300,4 +300,5 @@
     <string name="about_change_3">Chọn kiểu widget thông tin: thông số hệ thống, cổ điển, đơn giản</string>
     <string name="about_change_4">Chỉnh cỡ chữ cho ứng dụng và widget, có xem trước</string>
     <string name="about_privacy">Ứng dụng không thu thập dữ liệu cá nhân. Chỉ thời tiết cần mạng (Open-Meteo), dữ liệu lưu trên máy bạn.</string>
+    <string name="widget_loading">Widget Premium</string>
 </resources>

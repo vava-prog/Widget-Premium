@@ -300,4 +300,5 @@
     <string name="about_change_3">Info widget styles: system stats, classic, simple</string>
     <string name="about_change_4">Text size for the app and widgets, with live preview</string>
     <string name="about_privacy">The app collects no personal data. Only weather needs the network (Open-Meteo); data stays on your device.</string>
+    <string name="widget_loading">Widget Premium</string>
 </resources>
