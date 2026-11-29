@@ -22,6 +22,9 @@
 - Lịch âm được tính trực tiếp trên máy bằng thuật toán, không cần mạng.
 
 ### Giao diện
+- **Màn hình chính sáng:** thẻ thời tiết xanh trời có minh họa, bốn thẻ chỉ số (độ ẩm, gió, UV, áp suất), dự báo 24 giờ có tốc độ gió, thông tin âm lịch và thiên văn. Nút Cài đặt nổi ở góc dưới bên phải gom: cỡ chữ ứng dụng (80–130%), thêm widget, đổi biểu tượng ngày/đêm, cảnh báo, chẩn đoán, hướng dẫn và giới thiệu.
+- **Kiểu widget thông tin:** Thông số hệ thống / Cổ điển (thời tiết, pin, nhiệt độ máy) / Đơn giản (chỉ thời tiết). Widget lịch tuần có nút làm mới thời tiết.
+- Ứng dụng miễn phí hoàn toàn, không có gói dùng thử hay trả phí.
 - **Chuẩn:** sạch, đơn giản, tự chuyển sáng/tối theo hệ thống.
 - **Kính mờ:** nền trong suốt, bo góc mềm.
 - **Hiển thị:** bật/tắt ngày dương, âm lịch, thời tiết, chạm mở app; kiểu giờ hệ thống/24/12; dải tuần hiện ngày âm, thời tiết 7 ngày hoặc dự báo 7 giờ tới (giờ, biểu tượng ngày/đêm, nhiệt độ).
@@ -31,7 +34,7 @@
 - **Màu chữ riêng từng giao diện:** Standard, Kính mờ và Theo thời tiết mỗi loại nhớ màu chữ của mình.
 - **Vị trí:** nút "Dùng vị trí của máy" (xin quyền khi bấm, lấy một lần, không chạy nền).
 - **Theo thời tiết:** nền là bầu trời vẽ theo dữ liệu thời tiết đã lưu (trời xanh, mây, sương mù, mưa, tuyết, giông; ban đêm có sao và trăng). Chưa có dữ liệu thì dùng nền Standard.
-- **Chữ tùy chỉnh:** chọn phông (Mặc định, Sans-serif, Serif, Monospace, Bo tròn), cỡ chữ 80–130% (bước 5%) và độ đậm (Mảnh, Thường, Đậm) ngay dưới Kiểu giờ; khung xem trước cập nhật tức thì. RemoteViews không đổi phông lúc chạy nên mỗi tổ hợp là một layout sinh sẵn (`tools/gen_font_layouts.py`). Cấu hình áp dụng cho mọi widget (chưa lưu riêng từng widget). Chống tràn: chữ dài tự cắt `…`, giờ tự co theo khung, dải giờ chỉ hiện 5 cột khi widget hẹp (<300dp).
+- **Chữ tùy chỉnh:** chọn phông (Mặc định, Sans-serif, Serif, Monospace, Bo tròn), cỡ chữ 80–130% (bước 5%) và độ đậm (Mảnh, Thường, Đậm) ngay dưới Kiểu giờ; khung xem trước cập nhật tức thì. RemoteViews không đổi phông lúc chạy nên mỗi tổ hợp là một layout sinh sẵn (`tools/gen_font_layouts.py`). Cấu hình áp dụng cho mọi widget (chưa lưu riêng từng widget). Chống tràn: giờ, ngày, âm lịch, thành phố và chữ trong dải tuần tự co theo khung (ngày rút gọn 3 dạng, không cắt chữ), tính cả hệ số cỡ chữ của hệ thống (phần vượt 115% được bù), dải giờ chỉ hiện 5 cột khi widget hẹp (<300dp), widget lớn hơn kích thước gốc thì phóng chữ tối đa 1,4 lần để phủ phần trống. Dựng widget lỗi thì hiện widget dự phòng.
 - **Hiệu ứng thời tiết bán động:** trên giao diện Theo thời tiết, mưa là cửa kính ướt (hậu cảnh nhòe cây xanh, toà nhà, ánh đèn ấm; thẻ kính viền sáng; hạt nước li ti, giọt hình giọt nước rơi nhanh dần như có trọng lực và để lại vệt nước, giọt mới ngưng tụ ngẫu nhiên và trải đều) chạy một lượt đúng 4 giây rồi đứng yên mỗi khi màn hình chính hiện ra hoặc widget được cập nhật; nắng (tia sáng), sao, mây, tuyết và sương chạy khoảng 1 phút (nhiều lớp chuyển động lệch nhịp cho tự nhiên). Widget Lịch tuần (chế độ theo giờ) có thẻ thời tiết bo tròn, dải 7 giờ trong khung kính có vạch ngăn và icon lịch cạnh ngày âm. Có công tắc bật/tắt; tự tắt khi bật tiết kiệm pin hoặc tắt hoạt ảnh hệ thống. Cách làm và giới hạn: xem `docs/ARCHITECTURE.md`.
 - **Tùy chỉnh:** độ đậm nền, bo góc, viền (0 = tự động), cỡ đồng hồ (60–130%), hiện giây, tên tự nhập, màu chữ (mặc định, trắng, tối hoặc tùy chọn), nút "Đặt lại giao diện".
 - Tùy chỉnh màu, biểu tượng và độ trong suốt.
