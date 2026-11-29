@@ -34,7 +34,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -174,17 +173,17 @@ fun WeatherHero(
                 Icon(painterResource(R.drawable.ic_pin), null, Modifier.size(16.dp), tint = Color.Unspecified)
                 Text(
                     city, Modifier.padding(start = 6.dp), color = Color.White.copy(alpha = 0.92f),
-                    style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis
+                    style = MaterialTheme.typography.bodyMedium
                 )
             }
-            Text("$tempC°", color = Color.White, fontSize = 68.sp, fontWeight = FontWeight.Bold, lineHeight = 74.sp, maxLines = 1)
+            Text("$tempC°", color = Color.White, fontSize = 68.sp, fontWeight = FontWeight.Bold, lineHeight = 74.sp, softWrap = false)
             Text(
                 condition.emoji(isDay) + " " + conditionLabel, color = Color.White,
                 style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold
             )
             Text(
                 detail, Modifier.padding(top = 10.dp), color = Color.White.copy(alpha = 0.92f),
-                style = MaterialTheme.typography.bodySmall, maxLines = 2
+                style = MaterialTheme.typography.bodySmall
             )
         }
     }
@@ -196,8 +195,8 @@ fun MetricTile(iconRes: Int, label: String, value: String, unit: String?, modifi
     SoftCard(modifier) {
         Column(Modifier.padding(horizontal = 10.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Icon(painterResource(iconRes), null, Modifier.size(22.dp), tint = AppColors.Blue)
-            Text(label, style = MaterialTheme.typography.labelSmall, color = AppColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(valueWithUnit(value, unit), maxLines = 1, overflow = TextOverflow.Clip)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = AppColors.Muted)
+            Text(valueWithUnit(value, unit))
         }
     }
 }

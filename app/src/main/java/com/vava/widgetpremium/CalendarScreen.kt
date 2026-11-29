@@ -400,13 +400,11 @@ private fun DayDetail(date: LocalDate, today: LocalDate) {
                                 .padding(vertical = 6.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text(VietCalendar.hourName(date, h), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
-                            Text("$from–$to", fontSize = 13.sp, maxLines = 1, softWrap = false)
+                            Text(VietCalendar.hourName(date, h), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            Text("$from–$to", fontSize = 13.sp)
                             Text(
                                 stringResource(if (isGood) R.string.cal_hour_good else R.string.cal_hour_bad),
                                 fontSize = 12.sp,
-                                maxLines = 1,
-                                softWrap = false,
                                 color = if (isGood) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }

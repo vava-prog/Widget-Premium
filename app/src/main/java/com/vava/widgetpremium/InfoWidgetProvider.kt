@@ -130,11 +130,15 @@ class InfoWidgetProvider : AppWidgetProvider() {
             )
 
             val opts = StyleStore.load(context)
+            // Các dòng chữ cần tự co để không bị cắt: ghi lại nội dung rồi tính cỡ chữ vừa khung ở cuối.
+            val fitTexts = mutableMapOf<Int, String>()
+            val statIds = setOf(R.id.stat_battery, R.id.stat_temp, R.id.stat_ram, R.id.stat_storage)
             WidgetBackground.setShown(views, R.id.info_date, opts.showSolarDate)
             WidgetBackground.setShown(views, R.id.info_lunar, opts.showLunar)
             val weatherText = if (opts.showWeather) weatherLine(context, day) else null
             if (weatherText != null) {
                 views.setTextViewText(R.id.info_weather, weatherText)
+                fitTexts[R.id.info_weather] = weatherText
                 views.setViewVisibility(R.id.info_weather, View.VISIBLE)
             } else {
                 views.setViewVisibility(R.id.info_weather, View.GONE)
@@ -148,20 +152,25 @@ class InfoWidgetProvider : AppWidgetProvider() {
                     range + " · " + context.getString(R.string.weather_detail_rain_fmt, detail.rainPercent)
                 } else range
                 views.setTextViewText(R.id.info_detail, text)
+                fitTexts[R.id.info_detail] = text
             }
             WidgetBackground.setShown(views, R.id.info_detail, detail != null)
 
             val battery = DeviceStats.battery(context)
             if (battery != null && opts.infoMode.showsBattery) {
                 val text = context.getString(R.string.stat_battery_fmt, battery.percent)
-                views.setTextViewText(R.id.stat_battery, if (battery.charging) "$text ⚡" else text)
+                val batteryText = if (battery.charging) "$text ⚡" else text
+                views.setTextViewText(R.id.stat_battery, batteryText)
+                fitTexts[R.id.stat_battery] = batteryText
                 views.setViewVisibility(R.id.stat_battery, View.VISIBLE)
             } else {
                 views.setViewVisibility(R.id.stat_battery, View.GONE)
             }
             val temp = battery?.tempC
             if (temp != null && opts.infoMode.showsTemp) {
-                views.setTextViewText(R.id.stat_temp, context.getString(R.string.stat_temp_fmt, Formats.celsius(temp)))
+                val tempText = context.getString(R.string.stat_temp_fmt, Formats.celsius(temp))
+                views.setTextViewText(R.id.stat_temp, tempText)
+                fitTexts[R.id.stat_temp] = tempText
                 views.setViewVisibility(R.id.stat_temp, View.VISIBLE)
             } else {
                 views.setViewVisibility(R.id.stat_temp, View.GONE)
@@ -169,10 +178,9 @@ class InfoWidgetProvider : AppWidgetProvider() {
 
             val ram = DeviceStats.ram(context)
             if (ram != null && opts.infoMode.showsRam) {
-                views.setTextViewText(
-                    R.id.stat_ram,
-                    context.getString(R.string.stat_ram_fmt, Formats.gb(ram.usedBytes), Formats.gb(ram.totalBytes))
-                )
+                val ramText = context.getString(R.string.stat_ram_fmt, Formats.gb(ram.usedBytes), Formats.gb(ram.totalBytes))
+                views.setTextViewText(R.id.stat_ram, ramText)
+                fitTexts[R.id.stat_ram] = ramText
                 views.setViewVisibility(R.id.stat_ram, View.VISIBLE)
             } else {
                 views.setViewVisibility(R.id.stat_ram, View.GONE)
@@ -180,13 +188,24 @@ class InfoWidgetProvider : AppWidgetProvider() {
 
             val storage = DeviceStats.storage()
             if (storage != null && opts.infoMode.showsStorage) {
-                views.setTextViewText(
-                    R.id.stat_storage,
-                    context.getString(R.string.stat_storage_fmt, Formats.gb(storage.usedBytes), Formats.gb(storage.totalBytes))
-                )
+                val storageText = context.getString(R.string.stat_storage_fmt, Formats.gb(storage.usedBytes), Formats.gb(storage.totalBytes))
+                views.setTextViewText(R.id.stat_storage, storageText)
+                fitTexts[R.id.stat_storage] = storageText
                 views.setViewVisibility(R.id.stat_storage, View.VISIBLE)
             } else {
                 views.setViewVisibility(R.id.stat_storage, View.GONE)
+            }
+
+            fitTexts[R.id.info_lunar] = context.getString(lunarRes, lunar.day, lunar.month, LunarCalendar.yearName(lunar.year))
+            val baseSp = mapOf(
+                R.id.info_lunar to 16f, R.id.info_weather to 16f, R.id.info_detail to 13f,
+                R.id.stat_battery to 14f, R.id.stat_temp to 14f, R.id.stat_ram to 14f, R.id.stat_storage to 14f
+            )
+            val statCount = fitTexts.keys.count { it in statIds }.coerceAtLeast(1)
+            for ((id, text) in fitTexts) {
+                val avail = if (id in statIds) (w - 28f) / statCount - 6f else w - 28f
+                val sp = WidgetFont.fitSp(WidgetFont.scaled(baseSp.getValue(id), opts.fontScalePercent), avail, text.length.toFloat(), WidgetFont.TEXT_EM)
+                views.setTextViewTextSize(id, android.util.TypedValue.COMPLEX_UNIT_SP, sp)
             }
 
             val open = Intent(context, MainActivity::class.java)

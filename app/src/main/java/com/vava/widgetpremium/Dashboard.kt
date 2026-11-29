@@ -1,5 +1,10 @@
 package com.vava.widgetpremium
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.background
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.horizontalScroll
@@ -101,20 +106,33 @@ fun Dashboard() {
                 conditionLabel = stringResource(condition.labelRes()), detail = parts.joinToString(" · "),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp)
             )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MetricTile(R.drawable.ic_humidity, stringResource(R.string.dash_humidity), w.humidity.toString(), "%", Modifier.weight(1f))
-                MetricTile(
-                    R.drawable.ic_wind, stringResource(R.string.dash_wind),
-                    w.windKmh?.let { Math.round(it).toString() } ?: "–", if (w.windKmh != null) "km/h" else null, Modifier.weight(1f)
-                )
-                MetricTile(
-                    R.drawable.ic_uv, stringResource(R.string.dash_uv),
-                    w.uvIndex?.let { "%.1f".format(Locale.US, it) } ?: "–", null, Modifier.weight(1f)
-                )
-                MetricTile(
-                    R.drawable.ic_pressure, stringResource(R.string.dash_pressure),
-                    w.pressureHpa?.let { Math.round(it).toString() } ?: "–", if (w.pressureHpa != null) "hPa" else null, Modifier.weight(1f)
-                )
+            // Chữ lớn thì xếp 2x2 để giá trị và đơn vị không bị cắt.
+            val bigText = LocalDensity.current.fontScale > 1.1f
+            val metricTiles: List<@Composable (Modifier) -> Unit> = listOf(
+                { m -> MetricTile(R.drawable.ic_humidity, stringResource(R.string.dash_humidity), w.humidity.toString(), "%", m) },
+                { m ->
+                    MetricTile(
+                        R.drawable.ic_wind, stringResource(R.string.dash_wind),
+                        w.windKmh?.let { Math.round(it).toString() } ?: "–", if (w.windKmh != null) "km/h" else null, m
+                    )
+                },
+                { m ->
+                    MetricTile(
+                        R.drawable.ic_uv, stringResource(R.string.dash_uv),
+                        w.uvIndex?.let { "%.1f".format(Locale.US, it) } ?: "–", null, m
+                    )
+                },
+                { m ->
+                    MetricTile(
+                        R.drawable.ic_pressure, stringResource(R.string.dash_pressure),
+                        w.pressureHpa?.let { Math.round(it).toString() } ?: "–", if (w.pressureHpa != null) "hPa" else null, m
+                    )
+                }
+            )
+            metricTiles.chunked(if (bigText) 2 else 4).forEach { rowTiles ->
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    rowTiles.forEach { tile -> tile(Modifier.weight(1f).fillMaxHeight()) }
+                }
             }
         } else {
             SoftCard(Modifier.fillMaxWidth()) {
@@ -136,21 +154,21 @@ fun Dashboard() {
                         hours.forEachIndexed { i, h ->
                             val selected = i == 0
                             Column(
-                                Modifier.width(62.dp).clip(RoundedCornerShape(18.dp))
-                                    .background(if (selected) AppColors.Blue else AppColors.Tile).padding(vertical = 10.dp),
+                                Modifier.widthIn(min = 62.dp).clip(RoundedCornerShape(18.dp))
+                                    .background(if (selected) AppColors.Blue else AppColors.Tile).padding(horizontal = 6.dp, vertical = 10.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 val fg = if (selected) Color.White else AppColors.Ink
                                 val sub = if (selected) Color.White.copy(alpha = 0.85f) else AppColors.Muted
                                 Text(
                                     if (selected) stringResource(R.string.dash_now) else h.time.substring(11, 13) + ":00",
-                                    style = MaterialTheme.typography.labelSmall, color = sub, maxLines = 1
+                                    style = MaterialTheme.typography.labelSmall, color = sub
                                 )
                                 Text(Condition.fromWmo(h.code).emoji(Astro.isDayAt(h.time, w!!.days)), fontSize = 24.sp)
                                 Text(Math.round(h.tempC).toString() + "°", fontWeight = FontWeight.Bold, color = fg)
                                 Text(
                                     h.windKmh?.let { Math.round(it).toString() + " km/h" } ?: "–",
-                                    fontSize = 10.sp, color = sub, maxLines = 1, textAlign = TextAlign.Center
+                                    fontSize = 10.sp, color = sub, textAlign = TextAlign.Center
                                 )
                             }
                         }
