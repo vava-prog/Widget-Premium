@@ -289,4 +289,5 @@
     <string name="disp_info_system">Thông số hệ thống</string>
     <string name="disp_info_classic">Cổ điển</string>
     <string name="disp_info_simple">Đơn giản</string>
+    <string name="week_date_format_short">EEE, d/M</string>
 </resources>

@@ -2,6 +2,7 @@ package com.vava.widgetpremium
 
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -55,5 +56,24 @@ class WidgetFontTest {
             assertEquals("số biến thể của $base", 14, variants.size)
             for (v in variants) assertEquals(v.name, ids, idRe.findAll(v.readText()).map { it.groupValues[1] }.toSet())
         }
+    }
+
+    @Test
+    fun fitDateUsesFullWhenItFits() {
+        val fit = WidgetFont.fitDate(14f, 300f, 21, 9)
+        assertFalse(fit.useShort)
+        assertEquals(14f, fit.sp, 0.001f)
+    }
+
+    @Test
+    fun fitDateShrinksThenSwitchesToShort() {
+        // 21 ký tự * 0,64 = 13,44 em: vừa 168dp ở cỡ 12,5 (>= 80% của 14) nên chỉ co chữ.
+        val shrunk = WidgetFont.fitDate(14f, 168f, 21, 9)
+        assertFalse(shrunk.useShort)
+        assertTrue(shrunk.sp < 14f)
+        // Khung hẹp: co quá 20% thì dùng dạng ngắn.
+        val narrow = WidgetFont.fitDate(14f, 120f, 21, 9)
+        assertTrue(narrow.useShort)
+        assertTrue(narrow.sp * 9 * WidgetFont.TEXT_EM <= 120f + 0.5f)
     }
 }

@@ -25,9 +25,28 @@ object WidgetFont {
      * Cỡ chữ lớn nhất (sp) để `chars` ký tự rộng ~0,56 lần cỡ chữ vẫn nằm gọn trong `availDp`; không vượt `wantedSp`.
      * Thay cho autoSizeTextType (RemoteViews không bật được): đồng hồ tự co khi khung hẹp hoặc cỡ chữ tăng.
      */
-    fun fitSp(wantedSp: Float, availDp: Float, chars: Float): Float {
+    fun fitSp(wantedSp: Float, availDp: Float, chars: Float, em: Float = 0.56f): Float {
         if (availDp <= 0f || chars <= 0f) return wantedSp
-        return minOf(wantedSp, availDp / (chars * 0.56f)).coerceAtLeast(10f)
+        return minOf(wantedSp, availDp / (chars * em)).coerceAtLeast(MIN_FIT_SP)
+    }
+
+    /** Cỡ chữ nhỏ nhất khi tự co: dưới mức này chữ khó đọc nên chuyển sang dạng ngắn hơn. */
+    const val MIN_FIT_SP = 10f
+
+    /** Chữ có dấu tiếng Việt và phông serif rộng hơn trung bình: dùng hệ số rộng hơn khi ước lượng. */
+    const val TEXT_EM = 0.64f
+
+    /** Kết quả chọn dạng ngày: dùng bản ngắn hay đầy đủ, và cỡ chữ (sp). */
+    data class DateFit(val useShort: Boolean, val sp: Float)
+
+    /**
+     * Ngày đầy đủ (vd "Chủ Nhật, 29 tháng 11") nếu co chữ không quá 80% cỡ mong muốn vẫn vừa `availDp`,
+     * ngược lại dùng dạng ngắn (vd "CN, 29/11") và co tiếp nếu cần. Không cắt chữ bằng dấu "…".
+     */
+    fun fitDate(wantedSp: Float, availDp: Float, fullChars: Int, shortChars: Int): DateFit {
+        val full = fitSp(wantedSp, availDp, fullChars.toFloat(), TEXT_EM)
+        if (full >= wantedSp * 0.8f && full * fullChars * TEXT_EM <= availDp + 0.5f) return DateFit(false, full)
+        return DateFit(true, fitSp(wantedSp, availDp, shortChars.toFloat(), TEXT_EM))
     }
 
     /** Số cột dải dự báo: 7 khi đủ rộng, 5 khi widget hẹp (theo độ rộng tối thiểu launcher cấp). */

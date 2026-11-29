@@ -289,4 +289,5 @@
     <string name="disp_info_system">System stats</string>
     <string name="disp_info_classic">Classic</string>
     <string name="disp_info_simple">Simple</string>
+    <string name="week_date_format_short">EEE, MMM d</string>
 </resources>
