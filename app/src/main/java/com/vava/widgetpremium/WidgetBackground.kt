@@ -15,10 +15,16 @@ object WidgetBackground {
     private const val MAX_SIDE_PX = 640f
 
     /** Kích thước widget (dp) theo thông tin launcher cấp; thiếu thì dùng giá trị mặc định. */
-    fun sizeDp(manager: AppWidgetManager, id: Int, defaultW: Int, defaultH: Int): Pair<Int, Int> {
+    fun sizeDp(context: Context, manager: AppWidgetManager, id: Int, defaultW: Int, defaultH: Int): Pair<Int, Int> {
         val o = manager.getAppWidgetOptions(id)
-        val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0).takeIf { it > 0 } ?: defaultW
-        val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0).takeIf { it > 0 } ?: defaultH
+        val minW = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+        val maxW = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
+        val minH = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
+        val maxH = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+        // Màn hình dọc: rộng = min, cao = max; màn hình ngang thì ngược lại. Chọn sai sẽ báo kích thước lớn hơn thực tế.
+        val landscape = context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val w = (if (landscape) maxW else minW).takeIf { it > 0 } ?: minW.takeIf { it > 0 } ?: defaultW
+        val h = (if (landscape) minH else maxH).takeIf { it > 0 } ?: maxH.takeIf { it > 0 } ?: defaultH
         return w to h
     }
 

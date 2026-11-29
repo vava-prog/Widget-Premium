@@ -35,7 +35,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
         }
 
         private fun update(context: Context, manager: AppWidgetManager, id: Int) {
-            val (w, h) = WidgetBackground.sizeDp(manager, id, 250, 110)
+            val (w, h) = WidgetBackground.sizeDp(context, manager, id, 250, 110)
             val views = try {
                 buildViews(context, w, h)
             } catch (t: Throwable) {
@@ -48,6 +48,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
 
         /** Dựng widget theo kích thước (dp) cho trước; dùng chung cho widget thật và khung xem trước trong app. */
         fun buildViews(context: Context, w: Int, h: Int): RemoteViews {
+            WidgetFont.updateSystemScale(context)
             val views = RemoteViews(
                 context.packageName, WidgetLayouts.clock(StyleStore.load(context).fontFamily, StyleStore.load(context).fontWeight)
             )

@@ -19,7 +19,24 @@ object WidgetFont {
     /** Làm tròn về bước 5% trong khoảng cho phép. */
     fun snap(percent: Int): Int = ((percent.coerceIn(MIN_SCALE, MAX_SCALE) / STEP.toFloat()).roundToInt() * STEP).coerceIn(MIN_SCALE, MAX_SCALE)
 
-    fun scaled(baseSp: Float, percent: Int): Float = baseSp * snap(percent) / 100f
+    /**
+     * Hệ số cỡ chữ của hệ thống (Cài đặt > Cỡ chữ) tại lần dựng widget gần nhất. RemoteViews luôn nhân sp với hệ số này
+     * nên phải tính vào mọi phép đo chữ, nếu không máy đặt chữ lớn sẽ bị chồng lấn. Đặt bằng [updateSystemScale].
+     */
+    @Volatile
+    var sysScale: Float = 1f
+        private set
+
+    /** Phần hệ số cỡ chữ hệ thống được phép tác động lên widget; phần vượt sẽ được bù để chữ không phình quá 15%. */
+    const val SYS_SCALE_CAP = 1.15f
+
+    fun updateSystemScale(context: Context) {
+        sysScale = context.resources.configuration.fontScale.coerceIn(0.8f, 2f)
+    }
+
+    /** Cỡ chữ (sp) cần đặt để chữ hiển thị đúng `baseSp * percent`, đã bù phần hệ số hệ thống vượt ngưỡng. */
+    fun scaled(baseSp: Float, percent: Int): Float =
+        baseSp * snap(percent) / 100f / maxOf(1f, sysScale / SYS_SCALE_CAP)
 
     /**
      * Cỡ chữ lớn nhất (sp) để `chars` ký tự rộng ~0,56 lần cỡ chữ vẫn nằm gọn trong `availDp`; không vượt `wantedSp`.
@@ -27,7 +44,7 @@ object WidgetFont {
      */
     fun fitSp(wantedSp: Float, availDp: Float, chars: Float, em: Float = 0.56f): Float {
         if (availDp <= 0f || chars <= 0f) return wantedSp
-        return minOf(wantedSp, availDp / (chars * em)).coerceAtLeast(MIN_FIT_SP)
+        return minOf(wantedSp, availDp / (chars * em * maxOf(1f, sysScale))).coerceAtLeast(MIN_FIT_SP)
     }
 
     /** Cỡ chữ nhỏ nhất khi tự co: dưới mức này chữ khó đọc nên chuyển sang dạng ngắn hơn. */
@@ -46,7 +63,7 @@ object WidgetFont {
     fun fitDate(wantedSp: Float, availDp: Float, chars: IntArray): DateFit {
         for ((i, n) in chars.withIndex()) {
             val sp = fitSp(wantedSp, availDp, n.toFloat(), TEXT_EM)
-            if (sp >= wantedSp * 0.8f && sp * n * TEXT_EM <= availDp + 0.5f) return DateFit(i, sp)
+            if (sp >= wantedSp * 0.8f && sp * n * TEXT_EM * maxOf(1f, sysScale) <= availDp + 0.5f) return DateFit(i, sp)
         }
         val last = chars.size - 1
         return DateFit(last, fitSp(wantedSp, availDp, chars[last].toFloat(), TEXT_EM))

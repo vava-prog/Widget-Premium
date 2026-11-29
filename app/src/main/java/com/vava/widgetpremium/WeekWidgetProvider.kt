@@ -69,7 +69,7 @@ class WeekWidgetProvider : AppWidgetProvider() {
         }
 
         private fun update(context: Context, manager: AppWidgetManager, id: Int) {
-            val (w, h) = WidgetBackground.sizeDp(manager, id, 250, 110)
+            val (w, h) = WidgetBackground.sizeDp(context, manager, id, 250, 110)
             val views = try {
                 buildViews(context, w, h)
             } catch (t: Throwable) {
@@ -82,6 +82,7 @@ class WeekWidgetProvider : AppWidgetProvider() {
 
         /** Dựng widget theo kích thước (dp) cho trước; dùng chung cho widget thật và khung xem trước trong app. */
         fun buildViews(context: Context, w: Int, h: Int): RemoteViews {
+            WidgetFont.updateSystemScale(context)
             val views = RemoteViews(
                 context.packageName, WidgetLayouts.week(StyleStore.load(context).fontFamily, StyleStore.load(context).fontWeight)
             )
@@ -89,10 +90,12 @@ class WeekWidgetProvider : AppWidgetProvider() {
 
             val opts = StyleStore.load(context)
             // Widget thấp (dưới 168 dp) thu nhỏ chữ của khối thời tiết và dải giờ để dải dưới không bị cắt.
-            val tight = h < TIGHT_HEIGHT_DP * opts.fontScalePercent / 100
+            // Chữ càng lớn (do người dùng hoặc hệ thống) thì càng cần nhiều chiều cao: coi widget như nhỏ lại tương ứng.
+            val textLoad = WidgetFont.snap(opts.fontScalePercent) / 100f * minOf(WidgetFont.sysScale, WidgetFont.SYS_SCALE_CAP)
+            val tight = h < TIGHT_HEIGHT_DP * textLoad
             val cols = WidgetFont.columns(w)
             // Widget cao/rộng hơn kích thước gốc thì phóng chữ để phủ phần trống (widget thấp giữ cỡ gọn).
-            val fill = if (tight) 1f else WidgetFont.fillFactor(w, h)
+            val fill = if (tight) 1f else WidgetFont.fillFactor((w / textLoad).toInt(), (h / textLoad).toInt())
             val stripFill = minOf(fill, 1.25f)
             val sp = android.util.TypedValue.COMPLEX_UNIT_SP
             WidgetBackground.setShown(views, R.id.week_date_row, opts.showSolarDate)
