@@ -292,4 +292,12 @@
     <string name="week_date_format_mid">EEE, MMM d</string>
     <string name="week_date_format_short">E, M/d</string>
     <string name="weather_refresh_desc">Refresh weather</string>
+    <string name="about_title">About</string>
+    <string name="about_version">Version %1$s · completely free</string>
+    <string name="about_changes_title">What\'s new</string>
+    <string name="about_change_1">New light home screen</string>
+    <string name="about_change_2">Week widget: icons for solar/lunar dates, bold text, auto-fit without clipping, refresh button</string>
+    <string name="about_change_3">Info widget styles: system stats, classic, simple</string>
+    <string name="about_change_4">Text size for the app and widgets, with live preview</string>
+    <string name="about_privacy">The app collects no personal data. Only weather needs the network (Open-Meteo); data stays on your device.</string>
 </resources>

@@ -287,6 +287,33 @@ private fun SettingsSheet(textPercent: Int, onTextPercent: (Int) -> Unit, onDism
             steps.forEachIndexed { index, res ->
                 Text("${index + 1}. " + stringResource(res), style = MaterialTheme.typography.bodyMedium)
             }
+            AboutCard()
+        }
+    }
+}
+
+/** Giới thiệu ứng dụng: phiên bản, thay đổi gần đây, cam kết quyền riêng tư. */
+@Composable
+private fun AboutCard() {
+    val context = LocalContext.current
+    val version = remember {
+        try {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "?"
+        } catch (e: Exception) {
+            "?"
+        }
+    }
+    val changes = listOf(R.string.about_change_1, R.string.about_change_2, R.string.about_change_3, R.string.about_change_4)
+    SoftCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.about_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.about_version, version), style = MaterialTheme.typography.bodyMedium, color = AppColors.Blue)
+            Text(stringResource(R.string.about_changes_title), style = MaterialTheme.typography.labelLarge, color = AppColors.Muted)
+            changes.forEach { Text("• " + stringResource(it), style = MaterialTheme.typography.bodyMedium) }
+            Text(
+                stringResource(R.string.about_privacy), style = MaterialTheme.typography.bodySmall,
+                color = AppColors.Muted, modifier = Modifier.padding(top = 4.dp)
+            )
         }
     }
 }
