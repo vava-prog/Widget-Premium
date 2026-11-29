@@ -187,15 +187,15 @@ class WeekWidgetProvider : AppWidgetProvider() {
             val chars = IntArray(patterns.size) {
                 java.text.SimpleDateFormat(patterns[it], java.util.Locale.getDefault()).format(nowDate).length
             }
-            val wantedDate = WidgetFont.scaled((if (tight) 12f else 14f) * fill, fontPct)
-            // Trừ chỗ icon (16dp + 4dp) ở đầu dòng.
-            val dateFit = WidgetFont.fitDate(wantedDate, leftAvail - 20f, chars)
+            val wantedDate = WidgetFont.scaled((if (tight) 13f else 16f) * fill, fontPct)
+            // Trừ chỗ icon (20dp + 4dp) ở đầu dòng.
+            val dateFit = WidgetFont.fitDate(wantedDate, leftAvail - 24f, chars)
             views.setCharSequence(R.id.week_date, "setFormat12Hour", patterns[dateFit.tier])
             views.setCharSequence(R.id.week_date, "setFormat24Hour", patterns[dateFit.tier])
             views.setTextViewTextSize(R.id.week_date, sp, dateFit.sp)
             val lunarText = context.getString(lunarRes, l.day, l.month)
             val lunarSp = WidgetFont.fitSp(
-                WidgetFont.scaled((if (tight) 11f else 13f) * fill, fontPct), leftAvail - 20f,
+                WidgetFont.scaled((if (tight) 12f else 15f) * fill, fontPct), leftAvail - 24f,
                 lunarText.length.toFloat(), WidgetFont.TEXT_EM
             )
             views.setTextViewTextSize(R.id.week_lunar, sp, lunarSp)
