@@ -1,5 +1,8 @@
 package com.vava.widgetpremium
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Intent
@@ -167,7 +170,7 @@ fun CalendarScreen(modifier: Modifier = Modifier) {
                 )
             }
         }
-        HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth().height(CELL_HEIGHT * 6)) { page ->
+        HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth().heightIn(min = CELL_HEIGHT * 6)) { page ->
             val pageMonth = YearMonth.from(today).plusMonths((page - BASE_PAGE).toLong())
             MonthGrid(pageMonth, today, selected, daysWithNotes) { selected = it }
         }
@@ -253,15 +256,16 @@ private fun MonthGrid(
     val cells = remember(month) { VietCalendar.monthCells(month) }
     Column(Modifier.fillMaxWidth()) {
         cells.chunked(7).forEach { week ->
-            Row(Modifier.fillMaxWidth().height(CELL_HEIGHT)) {
+            // Chiều cao hàng co giãn theo nội dung (tối thiểu CELL_HEIGHT) để chỉnh cỡ chữ không cắt số âm lịch.
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 week.forEach { date ->
                     if (date == null) {
-                        Box(Modifier.weight(1f))
+                        Box(Modifier.weight(1f).heightIn(min = CELL_HEIGHT))
                     } else {
                         DayCell(
                             date, date == selected, date == today,
                             ReminderRules.dateKey(date) in daysWithNotes,
-                            Modifier.weight(1f)
+                            Modifier.weight(1f).fillMaxHeight().heightIn(min = CELL_HEIGHT)
                         ) { onPick(date) }
                     }
                 }
@@ -285,14 +289,23 @@ private fun DayCell(date: LocalDate, selected: Boolean, isToday: Boolean, hasNot
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // Cả hai dòng căn giữa theo trục ngang của ô, kể cả khi đổi cỡ chữ; padding dọc giữ số âm lịch cách viền.
+        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 date.dayOfMonth.toString(),
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                softWrap = false,
                 fontWeight = FontWeight.SemiBold,
                 color = if (special) scheme.error else scheme.onSurface
             )
             Text(
                 if (lunar.day == 1) "1/${lunar.month}" else lunar.day.toString(),
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                softWrap = false,
                 fontSize = 10.sp,
                 color = scheme.onSurfaceVariant
             )
