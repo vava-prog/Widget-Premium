@@ -18,6 +18,12 @@ enum class FontWeightChoice { LIGHT, NORMAL, BOLD }
 /** Hàng thứ ba của dải tuần: ngày âm hoặc thời tiết từng ngày. */
 enum class WeekMode { LUNAR, WEATHER, HOURLY }
 
+/** Loại widget, dùng để lưu cấu hình chữ riêng cho từng loại. */
+enum class WidgetKind { CLOCK, INFO, WEEK }
+
+/** Cấu hình chữ của một widget: phông, độ đậm, cỡ chữ (%). */
+data class FontConfig(val family: FontFamilyChoice, val weight: FontWeightChoice, val scalePercent: Int)
+
 /** Kiểu hiển thị widget thông tin: đầy đủ số liệu máy, cổ điển (thời tiết + pin + nhiệt độ máy), đơn giản (chỉ thời tiết). */
 enum class InfoMode(val showsBattery: Boolean, val showsTemp: Boolean, val showsRam: Boolean, val showsStorage: Boolean) {
     SYSTEM(true, true, true, true),
@@ -54,6 +60,8 @@ data class WidgetStyle(
     val tapEnabled: Boolean = true,
     val weekMode: WeekMode = WeekMode.LUNAR,
     val infoMode: InfoMode = InfoMode.SYSTEM,
+    /** Chỉ để giao diện biết cần vẽ lại sau khi đổi cấu hình chữ riêng; không lưu. */
+    val fontRev: Int = 0,
     /** Thêm dòng thấp/cao và khả năng mưa dưới dòng thời tiết của widget thông tin. */
     val showWeatherDetail: Boolean = false,
     /** Chỉ số ô màu nổi của ngày hôm nay trên dải tuần (0 = trắng mờ mặc định). */
@@ -227,7 +235,56 @@ object WidgetPalette {
 object StyleStore {
     private const val PREFS = "style"
 
+    private val currentKind = ThreadLocal<WidgetKind?>()
+
+    /** Trong `block`, [load] trả về kiểu đã áp cấu hình chữ riêng của loại widget này (nếu có). */
+    fun <T> withKind(kind: WidgetKind, block: () -> T): T {
+        val previous = currentKind.get()
+        currentKind.set(kind)
+        try {
+            return block()
+        } finally {
+            currentKind.set(previous)
+        }
+    }
+
+    /** Ghép cấu hình chữ riêng (nếu có) lên kiểu chung. Thuần, có test. */
+    fun mergeFont(style: WidgetStyle, override: FontConfig?): WidgetStyle =
+        if (override == null) style
+        else style.copy(fontFamily = override.family, fontWeight = override.weight, fontScalePercent = override.scalePercent)
+
+    private fun fontKey(field: String, kind: WidgetKind) = "font_${field}_${kind.name}"
+
+    fun fontOverride(context: Context, kind: WidgetKind): FontConfig? {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (!p.contains(fontKey("scale", kind))) return null
+        return FontConfig(
+            enumOrDefault(p.getString(fontKey("family", kind), null), FontFamilyChoice.DEFAULT),
+            enumOrDefault(p.getString(fontKey("weight", kind), null), FontWeightChoice.NORMAL),
+            WidgetFont.snap(p.getInt(fontKey("scale", kind), WidgetFont.DEFAULT_SCALE))
+        )
+    }
+
+    fun saveFontOverride(context: Context, kind: WidgetKind, cfg: FontConfig) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(fontKey("family", kind), cfg.family.name).putString(fontKey("weight", kind), cfg.weight.name)
+            .putInt(fontKey("scale", kind), WidgetFont.snap(cfg.scalePercent)).apply()
+    }
+
+    /** Chọn "Tất cả": xoá mọi cấu hình riêng để cấu hình chung áp dụng cho cả ba loại widget. */
+    fun clearFontOverrides(context: Context) {
+        val e = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        for (k in WidgetKind.values()) for (f in listOf("family", "weight", "scale")) e.remove(fontKey(f, k))
+        e.apply()
+    }
+
     fun load(context: Context): WidgetStyle {
+        val kind = currentKind.get()
+        val base = loadGlobal(context)
+        return if (kind == null) base else mergeFont(base, fontOverride(context, kind))
+    }
+
+    private fun loadGlobal(context: Context): WidgetStyle {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val theme = runCatching { WidgetTheme.valueOf(p.getString("theme", "STANDARD")!!) }.getOrDefault(WidgetTheme.STANDARD)
         return WidgetStyle(

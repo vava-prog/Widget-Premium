@@ -47,7 +47,10 @@ class ClockWidgetProvider : AppWidgetProvider() {
         }
 
         /** Dựng widget theo kích thước (dp) cho trước; dùng chung cho widget thật và khung xem trước trong app. */
-        fun buildViews(context: Context, w: Int, h: Int): RemoteViews {
+        fun buildViews(context: Context, w: Int, h: Int): RemoteViews =
+            StyleStore.withKind(WidgetKind.CLOCK) { buildViewsInner(context, w, h) }
+
+        private fun buildViewsInner(context: Context, w: Int, h: Int): RemoteViews {
             WidgetFont.updateSystemScale(context)
             val views = RemoteViews(
                 context.packageName, WidgetLayouts.clock(StyleStore.load(context).fontFamily, StyleStore.load(context).fontWeight)

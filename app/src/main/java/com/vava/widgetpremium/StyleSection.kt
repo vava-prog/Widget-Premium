@@ -63,6 +63,21 @@ fun StyleSection(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
 
     fun change(new: WidgetStyle) = onChange(new)
 
+    // Chữ có thể áp dụng chung (null) hoặc riêng cho một loại widget.
+    var fontTarget by remember { mutableStateOf<PreviewKind?>(null) }
+    val fontCfg = fontTarget?.let { StyleStore.fontOverride(context, it.widgetKind()) }
+        ?: FontConfig(style.fontFamily, style.fontWeight, style.fontScalePercent)
+    fun changeFont(new: FontConfig) {
+        val target = fontTarget
+        if (target == null) {
+            StyleStore.clearFontOverrides(context)
+            change(style.copy(fontFamily = new.family, fontWeight = new.weight, fontScalePercent = new.scalePercent, fontRev = style.fontRev + 1))
+        } else {
+            StyleStore.saveFontOverride(context, target.widgetKind(), new)
+            change(style.copy(fontRev = style.fontRev + 1))
+        }
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
@@ -249,6 +264,13 @@ fun StyleSection(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
             FilterChip(selected = style.hourFormat == HourFormat.H24, onClick = { change(style.copy(hourFormat = HourFormat.H24)) }, label = { Text(stringResource(R.string.disp_hour_24)) })
             FilterChip(selected = style.hourFormat == HourFormat.H12, onClick = { change(style.copy(hourFormat = HourFormat.H12)) }, label = { Text(stringResource(R.string.disp_hour_12)) })
         }
+        Text(stringResource(R.string.font_target), style = MaterialTheme.typography.labelLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+            FilterChip(selected = fontTarget == null, onClick = { fontTarget = null }, label = { Text(stringResource(R.string.font_target_all)) })
+            PreviewKind.values().forEach { k ->
+                FilterChip(selected = fontTarget == k, onClick = { fontTarget = k }, label = { Text(stringResource(k.labelRes)) })
+            }
+        }
         Text(stringResource(R.string.font_family), style = MaterialTheme.typography.labelLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
             listOf(
@@ -259,22 +281,22 @@ fun StyleSection(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
                 FontFamilyChoice.ROUNDED to (R.string.font_rounded to FontFamily.Cursive)
             ).forEach { (choice, pair) ->
                 FilterChip(
-                    selected = style.fontFamily == choice,
-                    onClick = { change(style.copy(fontFamily = choice)) },
+                    selected = fontCfg.family == choice,
+                    onClick = { changeFont(fontCfg.copy(family = choice)) },
                     label = { Text(stringResource(pair.first), fontFamily = pair.second) }
                 )
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(R.string.font_size, style.fontScalePercent),
+                stringResource(R.string.font_size, fontCfg.scalePercent),
                 style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f)
             )
-            OutlinedButton(onClick = { change(style.copy(fontScalePercent = WidgetFont.DEFAULT_SCALE)) }) { Text(stringResource(R.string.font_reset)) }
+            OutlinedButton(onClick = { changeFont(fontCfg.copy(scalePercent = WidgetFont.DEFAULT_SCALE)) }) { Text(stringResource(R.string.font_reset)) }
         }
         Slider(
-            value = style.fontScalePercent.toFloat(),
-            onValueChange = { change(style.copy(fontScalePercent = WidgetFont.snap(it.toInt()))) },
+            value = fontCfg.scalePercent.toFloat(),
+            onValueChange = { changeFont(fontCfg.copy(scalePercent = WidgetFont.snap(it.toInt()))) },
             valueRange = WidgetFont.MIN_SCALE.toFloat()..WidgetFont.MAX_SCALE.toFloat(),
             steps = (WidgetFont.MAX_SCALE - WidgetFont.MIN_SCALE) / WidgetFont.STEP - 1
         )
@@ -286,8 +308,8 @@ fun StyleSection(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
                 FontWeightChoice.BOLD to (R.string.font_bold to FontWeight.Bold)
             ).forEach { (choice, pair) ->
                 FilterChip(
-                    selected = style.fontWeight == choice,
-                    onClick = { change(style.copy(fontWeight = choice)) },
+                    selected = fontCfg.weight == choice,
+                    onClick = { changeFont(fontCfg.copy(weight = choice)) },
                     label = { Text(stringResource(pair.first), fontWeight = pair.second) }
                 )
             }
@@ -339,6 +361,12 @@ fun StyleSection(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+}
+
+private fun PreviewKind.widgetKind(): WidgetKind = when (this) {
+    PreviewKind.CLOCK -> WidgetKind.CLOCK
+    PreviewKind.INFO -> WidgetKind.INFO
+    PreviewKind.WEEK -> WidgetKind.WEEK
 }
 
 private enum class PreviewKind(val labelRes: Int, val heightDp: Int) {

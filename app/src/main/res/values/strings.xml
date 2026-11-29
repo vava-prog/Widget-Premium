@@ -301,4 +301,6 @@
     <string name="about_change_4">Chỉnh cỡ chữ cho ứng dụng và widget, có xem trước</string>
     <string name="about_privacy">Ứng dụng không thu thập dữ liệu cá nhân. Chỉ thời tiết cần mạng (Open-Meteo), dữ liệu lưu trên máy bạn.</string>
     <string name="widget_loading">Widget Premium</string>
+    <string name="font_target">Áp dụng chữ cho</string>
+    <string name="font_target_all">Tất cả</string>
 </resources>
