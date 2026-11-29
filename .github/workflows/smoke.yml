@@ -1,7 +1,7 @@
 name: Smoke test (máy ảo Android)
 
 # Chạy app trên máy ảo thật để bắt crash lúc mở app hoặc cập nhật widget mà unit test và lint không thấy.
-# Đọc kết quả trong log của bước "Chạy trên máy ảo".
+# Chạy kịch bản mở app rồi bài kiểm tra WidgetSmokeTest (dựng và vẽ cả ba widget). Đọc kết quả trong log bước "Chạy trên máy ảo".
 on:
   workflow_dispatch:
   push:
@@ -47,4 +47,6 @@ jobs:
           arch: x86_64
           target: default
           disable-animations: true
-          script: bash .github/smoke/smoke.sh
+          script: |
+            bash .github/smoke/smoke.sh
+            gradle connectedDebugAndroidTest --stacktrace
