@@ -285,4 +285,8 @@
     <string name="app_text_size">Cỡ chữ trong ứng dụng: %1$d%%</string>
     <string name="app_text_size_note">Cỡ chữ này chỉ áp dụng cho ứng dụng, kết hợp với cỡ chữ của hệ thống. Cỡ chữ widget chỉnh ở phần kiểu dáng.</string>
     <string name="settings_title">Cài đặt</string>
+    <string name="disp_info_mode">Kiểu widget thông tin</string>
+    <string name="disp_info_system">Thông số hệ thống</string>
+    <string name="disp_info_classic">Cổ điển</string>
+    <string name="disp_info_simple">Đơn giản</string>
 </resources>

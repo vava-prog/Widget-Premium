@@ -152,7 +152,7 @@ class InfoWidgetProvider : AppWidgetProvider() {
             WidgetBackground.setShown(views, R.id.info_detail, detail != null)
 
             val battery = DeviceStats.battery(context)
-            if (battery != null) {
+            if (battery != null && opts.infoMode.showsBattery) {
                 val text = context.getString(R.string.stat_battery_fmt, battery.percent)
                 views.setTextViewText(R.id.stat_battery, if (battery.charging) "$text ⚡" else text)
                 views.setViewVisibility(R.id.stat_battery, View.VISIBLE)
@@ -160,7 +160,7 @@ class InfoWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(R.id.stat_battery, View.GONE)
             }
             val temp = battery?.tempC
-            if (temp != null) {
+            if (temp != null && opts.infoMode.showsTemp) {
                 views.setTextViewText(R.id.stat_temp, context.getString(R.string.stat_temp_fmt, Formats.celsius(temp)))
                 views.setViewVisibility(R.id.stat_temp, View.VISIBLE)
             } else {
@@ -168,7 +168,7 @@ class InfoWidgetProvider : AppWidgetProvider() {
             }
 
             val ram = DeviceStats.ram(context)
-            if (ram != null) {
+            if (ram != null && opts.infoMode.showsRam) {
                 views.setTextViewText(
                     R.id.stat_ram,
                     context.getString(R.string.stat_ram_fmt, Formats.gb(ram.usedBytes), Formats.gb(ram.totalBytes))
@@ -179,7 +179,7 @@ class InfoWidgetProvider : AppWidgetProvider() {
             }
 
             val storage = DeviceStats.storage()
-            if (storage != null) {
+            if (storage != null && opts.infoMode.showsStorage) {
                 views.setTextViewText(
                     R.id.stat_storage,
                     context.getString(R.string.stat_storage_fmt, Formats.gb(storage.usedBytes), Formats.gb(storage.totalBytes))

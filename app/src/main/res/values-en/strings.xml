@@ -285,4 +285,8 @@
     <string name="app_text_size">App text size: %1$d%%</string>
     <string name="app_text_size_note">This only applies inside the app and combines with the system text size. Widget text size is set in the style section.</string>
     <string name="settings_title">Settings</string>
+    <string name="disp_info_mode">Info widget style</string>
+    <string name="disp_info_system">System stats</string>
+    <string name="disp_info_classic">Classic</string>
+    <string name="disp_info_simple">Simple</string>
 </resources>

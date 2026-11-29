@@ -18,6 +18,13 @@ enum class FontWeightChoice { LIGHT, NORMAL, BOLD }
 /** Hàng thứ ba của dải tuần: ngày âm hoặc thời tiết từng ngày. */
 enum class WeekMode { LUNAR, WEATHER, HOURLY }
 
+/** Kiểu hiển thị widget thông tin: đầy đủ số liệu máy, cổ điển (thời tiết + pin + nhiệt độ máy), đơn giản (chỉ thời tiết). */
+enum class InfoMode(val showsBattery: Boolean, val showsTemp: Boolean, val showsRam: Boolean, val showsStorage: Boolean) {
+    SYSTEM(true, true, true, true),
+    CLASSIC(true, true, false, false),
+    SIMPLE(false, false, false, false)
+}
+
 enum class TextTone { AUTO, LIGHT, DARK, CUSTOM }
 
 /** AUTO: theo giờ mặt trời mọc/lặn thật; DAY và NIGHT: ép cố định. */
@@ -46,6 +53,7 @@ data class WidgetStyle(
     /** Tắt thì chạm vào widget không mở gì. */
     val tapEnabled: Boolean = true,
     val weekMode: WeekMode = WeekMode.LUNAR,
+    val infoMode: InfoMode = InfoMode.SYSTEM,
     /** Thêm dòng thấp/cao và khả năng mưa dưới dòng thời tiết của widget thông tin. */
     val showWeatherDetail: Boolean = false,
     /** Chỉ số ô màu nổi của ngày hôm nay trên dải tuần (0 = trắng mờ mặc định). */
@@ -240,6 +248,7 @@ object StyleStore {
             hourFormat = enumOrDefault(p.getString("hour_format", null), HourFormat.SYSTEM),
             tapEnabled = p.getBoolean("tap_enabled", true),
             weekMode = enumOrDefault(p.getString("week_mode", null), WeekMode.LUNAR),
+            infoMode = enumOrDefault(p.getString("info_mode", null), InfoMode.SYSTEM),
             showWeatherDetail = p.getBoolean("weather_detail", false),
             todayColorIndex = p.getInt("today_color", 0),
             glassFrostPercent = p.getInt("glass_frost", 0),
@@ -285,7 +294,7 @@ object StyleStore {
             .putBoolean("show_solar", s.showSolarDate).putBoolean("show_lunar", s.showLunar)
             .putBoolean("show_weather", s.showWeather).putString("hour_format", s.hourFormat.name)
             .putString("font_family", s.fontFamily.name).putInt("font_scale", s.fontScalePercent).putString("font_weight", s.fontWeight.name)
-            .putBoolean("tap_enabled", s.tapEnabled).putString("week_mode", s.weekMode.name)
+            .putBoolean("tap_enabled", s.tapEnabled).putString("week_mode", s.weekMode.name).putString("info_mode", s.infoMode.name)
             .putBoolean("weather_detail", s.showWeatherDetail).putInt("today_color", s.todayColorIndex)
             .putInt("glass_frost", s.glassFrostPercent).putInt("glass_relief", s.glassReliefPercent).putBoolean("show_location", s.showLocation).putBoolean("weather_motion", s.weatherMotion).apply()
     }

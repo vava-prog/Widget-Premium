@@ -309,6 +309,12 @@ fun StyleSection(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
                 )
             }
         }
+        Text(stringResource(R.string.disp_info_mode), style = MaterialTheme.typography.labelLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = style.infoMode == InfoMode.SYSTEM, onClick = { change(style.copy(infoMode = InfoMode.SYSTEM)) }, label = { Text(stringResource(R.string.disp_info_system)) })
+            FilterChip(selected = style.infoMode == InfoMode.CLASSIC, onClick = { change(style.copy(infoMode = InfoMode.CLASSIC)) }, label = { Text(stringResource(R.string.disp_info_classic)) })
+            FilterChip(selected = style.infoMode == InfoMode.SIMPLE, onClick = { change(style.copy(infoMode = InfoMode.SIMPLE)) }, label = { Text(stringResource(R.string.disp_info_simple)) })
+        }
         Text(stringResource(R.string.disp_week_mode), style = MaterialTheme.typography.labelLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = style.weekMode == WeekMode.LUNAR, onClick = { change(style.copy(weekMode = WeekMode.LUNAR)) }, label = { Text(stringResource(R.string.disp_week_lunar)) })
