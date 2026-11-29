@@ -107,6 +107,28 @@ object VietCalendar {
     fun hourName(date: LocalDate, chiIndex: Int): String =
         CAN[(dayCanIndex(date) * 2 + chiIndex) % 10] + " " + CHI[chiIndex]
 
+    // Ngũ hành nạp âm của 30 cặp can chi (mỗi cặp hai ngày liền nhau cùng một hành): Hải Trung Kim, Lư Trung Hỏa, ...
+    private val NAP_AM = listOf(
+        "Kim", "Hỏa", "Mộc", "Thổ", "Kim", "Hỏa", "Thủy", "Thổ", "Kim", "Mộc",
+        "Thủy", "Thổ", "Hỏa", "Mộc", "Thủy", "Kim", "Hỏa", "Mộc", "Thổ", "Kim",
+        "Hỏa", "Thủy", "Thổ", "Kim", "Mộc", "Thủy", "Thổ", "Hỏa", "Mộc", "Thủy"
+    )
+
+    /** Chỉ số 0..59 của cặp can chi (Giáp Tý = 0) từ chỉ số can và chi. */
+    fun sexagenary(can: Int, chi: Int): Int = (0 until 60).first { it % 10 == can && it % 12 == chi }
+
+    /** Hành (nạp âm) của ngày, ví dụ Quý Mão là Kim. */
+    fun dayElement(date: LocalDate): String = NAP_AM[sexagenary(dayCanIndex(date), dayChiIndex(date)) / 2]
+
+    /** Ngày bắt đầu tiết khí hiện tại (lùi tối đa 20 ngày). */
+    fun currentTermStart(date: LocalDate): Pair<Int, LocalDate>? {
+        for (i in 0..20) {
+            val d = date.minusDays(i.toLong())
+            solarTermStartingOn(d)?.let { return it to d }
+        }
+        return null
+    }
+
     /** Tiết khí kế tiếp sau ngày đã cho (tối đa 20 ngày tới): chỉ số tiết và ngày bắt đầu. */
     fun nextTerm(date: LocalDate): Pair<Int, LocalDate>? {
         for (i in 1..20) {

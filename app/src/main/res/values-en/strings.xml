@@ -303,4 +303,11 @@
     <string name="widget_loading">Widget Premium</string>
     <string name="font_target">Apply text style to</string>
     <string name="font_target_all">All</string>
+    <string name="sheet_month_year">%3$s %1$d, %2$d</string>
+    <string name="sheet_lunar_month">Lunar month %1$d</string>
+    <string name="sheet_hour_line">Hour %1$s</string>
+    <string name="sheet_good_hours">Auspicious hours: %1$s</string>
+    <string name="sheet_element_star_truc">Element: %1$s · Star: %2$s · Day officer: %3$s</string>
+    <string name="sheet_terms">%1$s: %2$s · %3$s: %4$s</string>
+    <string name="sheet_week_day">Week %1$d · Day %2$d of the year</string>
 </resources>

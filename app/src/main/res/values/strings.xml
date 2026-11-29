@@ -303,4 +303,11 @@
     <string name="widget_loading">Widget Premium</string>
     <string name="font_target">Áp dụng chữ cho</string>
     <string name="font_target_all">Tất cả</string>
+    <string name="sheet_month_year">Tháng %1$d năm %2$d · %3$s</string>
+    <string name="sheet_lunar_month">Tháng %1$d (Âm lịch)</string>
+    <string name="sheet_hour_line">Giờ %1$s</string>
+    <string name="sheet_good_hours">Giờ hoàng đạo: %1$s</string>
+    <string name="sheet_element_star_truc">Hành: %1$s · Sao: %2$s · Trực: %3$s</string>
+    <string name="sheet_terms">%1$s: %2$s · %3$s: %4$s</string>
+    <string name="sheet_week_day">Tuần %1$d · Ngày thứ %2$d trong năm</string>
 </resources>

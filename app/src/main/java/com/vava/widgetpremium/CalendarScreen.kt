@@ -185,6 +185,7 @@ fun CalendarScreen(modifier: Modifier = Modifier) {
             }) { Text(stringResource(R.string.cal_today)) }
         }
 
+        DaySheetCard(selected, today)
         DayDetail(selected, today)
 
         Card(Modifier.fillMaxWidth()) {
@@ -577,5 +578,69 @@ private fun ReminderStatus() {
             ReminderNotifier.show(context, 0L, context.getString(R.string.rs_test_text))
             refresh++
         }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.rs_test)) }
+    }
+}
+
+/** Tờ lịch bóc: số ngày dương lớn, ngày âm, can chi năm/tháng/ngày/giờ, giờ hoàng đạo, hành, sao, trực, tiết khí, tuần. */
+@Composable
+private fun DaySheetCard(date: LocalDate, today: LocalDate) {
+    val lunar = remember(date) { VietCalendar.lunarOf(date) }
+    val chi = VietCalendar.dayChiIndex(date)
+    val goodNames = remember(date) { VietCalendar.goodHours(chi).joinToString(", ") { VietCalendar.CHI[it] } }
+    val hourChi = if (date == today) VietCalendar.hourChi(LocalDateTime.now().hour) else 0
+    val mansion = remember(date) { VietCalendar.mansion(date) }
+    val weekdayVi = date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
+    val weekdayEn = date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
+    val monthEn = date.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
+    val week = date.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR)
+    val current = remember(date) { VietCalendar.currentTermStart(date) }
+    val next = remember(date) { VietCalendar.nextTerm(date) }
+    fun short(d: LocalDate) = "${d.dayOfMonth}/${d.monthValue}"
+    val accent = MaterialTheme.colorScheme.primary
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("${date.dayOfMonth}", fontSize = 72.sp, fontWeight = FontWeight.Bold, color = accent, softWrap = false)
+                Column(Modifier.padding(start = 14.dp)) {
+                    Text(weekdayVi, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(weekdayEn, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        stringResource(R.string.sheet_month_year, date.monthValue, date.year, monthEn),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("${lunar.day}", fontSize = 40.sp, fontWeight = FontWeight.Bold, softWrap = false)
+                Text(
+                    stringResource(R.string.sheet_lunar_month, lunar.month) +
+                        if (lunar.isLeap) " " + stringResource(R.string.cal_leap_suffix) else "",
+                    Modifier.padding(start = 10.dp), fontWeight = FontWeight.SemiBold, color = accent
+                )
+            }
+            Text(stringResource(R.string.cal_year_line, LunarCalendar.yearName(lunar.year)))
+            Text(stringResource(R.string.cal_month_line, VietCalendar.lunarMonthName(lunar)))
+            Text(stringResource(R.string.cal_day_name, VietCalendar.dayName(date)))
+            Text(stringResource(R.string.sheet_hour_line, VietCalendar.hourName(date, hourChi)))
+            Text(stringResource(R.string.sheet_good_hours, goodNames), fontWeight = FontWeight.SemiBold)
+            Text(
+                stringResource(
+                    R.string.sheet_element_star_truc, VietCalendar.dayElement(date), mansion.name,
+                    VietCalendar.TRUC[VietCalendar.trucIndex(date)]
+                )
+            )
+            if (current != null && next != null) {
+                Text(
+                    stringResource(
+                        R.string.sheet_terms, VietCalendar.TERMS[current.first], short(current.second),
+                        VietCalendar.TERMS[next.first], short(next.second)
+                    )
+                )
+            }
+            Text(
+                stringResource(R.string.sheet_week_day, week, date.dayOfYear),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }
