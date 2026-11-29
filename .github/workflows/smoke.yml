@@ -54,3 +54,5 @@ jobs:
           script: |
             bash .github/smoke/smoke.sh
             gradle connectedDebugAndroidTest --stacktrace
+            adb shell settings put system font_scale 1.3
+            gradle connectedDebugAndroidTest --stacktrace
