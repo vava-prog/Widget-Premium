@@ -75,8 +75,11 @@ class WeekWidgetProvider : AppWidgetProvider() {
             // Widget thấp (dưới 168 dp) thu nhỏ chữ của khối thời tiết và dải giờ để dải dưới không bị cắt.
             val tight = h < TIGHT_HEIGHT_DP * opts.fontScalePercent / 100
             val cols = WidgetFont.columns(w)
+            // Widget cao/rộng hơn kích thước gốc thì phóng chữ để phủ phần trống (widget thấp giữ cỡ gọn).
+            val fill = if (tight) 1f else WidgetFont.fillFactor(w, h)
+            val stripFill = minOf(fill, 1.25f)
             val sp = android.util.TypedValue.COMPLEX_UNIT_SP
-            WidgetBackground.setShown(views, R.id.week_date, opts.showSolarDate)
+            WidgetBackground.setShown(views, R.id.week_date_row, opts.showSolarDate)
             WidgetBackground.setShown(views, R.id.week_lunar_row, opts.showLunar)
             WidgetBackground.setShown(views, R.id.week_weather_box, opts.showWeather)
             val today = LocalDate.now()
@@ -105,31 +108,31 @@ class WeekWidgetProvider : AppWidgetProvider() {
                     // Dự báo theo giờ: giờ ở trên, biểu tượng ở giữa, nhiệt độ ở dưới; ô đầu là giờ hiện tại.
                     val cell = hourCells.getOrNull(i)
                     views.setTextViewText(NAME[i], cell?.label.orEmpty())
-                    WidgetFont.size(context, views, NAME[i], if (tight) 10f else 11f)
+                    WidgetFont.size(context, views, NAME[i], (if (tight) 10f else 11f) * stripFill)
                     views.setTextViewText(DAY[i], cell?.icon.orEmpty())
-                    WidgetFont.size(context, views, DAY[i], if (tight) 15f else 19f)
+                    WidgetFont.size(context, views, DAY[i], (if (tight) 15f else 19f) * stripFill)
                     views.setTextViewText(LUNAR[i], cell?.temp.orEmpty())
-                    fitCell(LUNAR[i], cell?.temp.orEmpty(), if (tight) 11f else 12f)
+                    fitCell(LUNAR[i], cell?.temp.orEmpty(), (if (tight) 11f else 12f) * stripFill)
                     views.setInt(CELL[i], "setBackgroundResource", if (i == 0) TODAY_BG[opts.todayColorIndex.coerceIn(0, TODAY_BG.size - 1)] else 0)
                     WidgetTap.bind(context, views, CELL[i], TapTarget.HOME)
                     return@forEachIndexed
                 }
                 views.setTextViewText(NAME[i], context.getString(NAME_RES[date.dayOfWeek.value - 1]))
-                WidgetFont.size(context, views, NAME[i], 11f)
+                WidgetFont.size(context, views, NAME[i], 11f * stripFill)
                 if (opts.weekMode == WeekMode.WEATHER) {
                     // Như app mẫu: biểu tượng thời tiết thay cho số ngày, bên dưới là "thấp° cao°".
                     val icon = WeekStrip.icon(date, forecast)
                     views.setTextViewText(DAY[i], icon.ifEmpty { date.dayOfMonth.toString() })
-                    WidgetFont.size(context, views, DAY[i], if (icon.isEmpty()) 16f else 15f)
+                    WidgetFont.size(context, views, DAY[i], (if (icon.isEmpty()) 16f else 15f) * stripFill)
                     val rangeText = WeekStrip.range(date, forecast)
                     views.setTextViewText(LUNAR[i], rangeText)
-                    fitCell(LUNAR[i], rangeText, 9f)
+                    fitCell(LUNAR[i], rangeText, 9f * stripFill)
                 } else {
                     views.setTextViewText(DAY[i], date.dayOfMonth.toString())
-                    WidgetFont.size(context, views, DAY[i], 16f)
+                    WidgetFont.size(context, views, DAY[i], 16f * stripFill)
                     val lunarLabel = VietCalendar.weekLunarLabel(date)
                     views.setTextViewText(LUNAR[i], lunarLabel)
-                    fitCell(LUNAR[i], lunarLabel, 10f)
+                    fitCell(LUNAR[i], lunarLabel, 10f * stripFill)
                 }
                 views.setInt(CELL[i], "setBackgroundResource", if (date == today) TODAY_BG[opts.todayColorIndex.coerceIn(0, TODAY_BG.size - 1)] else 0)
                 WidgetTap.bind(context, views, CELL[i], TapTarget.CALENDAR)
@@ -161,33 +164,40 @@ class WeekWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(R.id.week_range, "")
             }
 
-            WidgetFont.size(context, views, R.id.week_temp, if (tight) 26f else 32f)
-            WidgetFont.size(context, views, R.id.week_icon, if (tight) 22f else 28f)
-            WidgetFont.size(context, views, R.id.week_cond, if (tight) 13f else 15f)
-            WidgetFont.size(context, views, R.id.week_range, if (tight) 10f else 12f)
             val fontPct = opts.fontScalePercent
+            WidgetFont.size(context, views, R.id.week_temp, (if (tight) 26f else 32f) * fill)
+            WidgetFont.size(context, views, R.id.week_icon, (if (tight) 22f else 28f) * fill)
+            WidgetFont.size(context, views, R.id.week_cond, (if (tight) 13f else 15f) * fill)
+            WidgetFont.size(context, views, R.id.week_range, (if (tight) 10f else 12f) * fill)
             // Cột trái (giờ, ngày, âm lịch) rộng bằng nửa widget trừ lề; ngày và âm lịch tự co hoặc rút gọn, không cắt chữ.
             val leftAvail = w * 0.5f - 12f
             val boxAvail = w * 0.5f - 12f
             val cityName = if (showCity) city!!.name else ""
             val citySp = WidgetFont.fitSp(
-                WidgetFont.scaled(if (tight) 11f else 13f, fontPct), boxAvail - 19f - 6f - 62f,
+                WidgetFont.scaled((if (tight) 11f else 13f) * fill, fontPct), boxAvail - 19f - 6f - 62f * fill,
                 cityName.length.toFloat(), WidgetFont.TEXT_EM
             )
             views.setTextViewTextSize(R.id.week_city, sp, citySp)
             val nowDate = java.util.Date()
-            val fullPattern = context.getString(R.string.week_date_format)
-            val shortPattern = context.getString(R.string.week_date_format_short)
-            val fullChars = java.text.SimpleDateFormat(fullPattern, java.util.Locale.getDefault()).format(nowDate).length
-            val shortChars = java.text.SimpleDateFormat(shortPattern, java.util.Locale.getDefault()).format(nowDate).length
-            val wantedDate = WidgetFont.scaled(if (tight) 12f else 14f, fontPct)
-            val dateFit = WidgetFont.fitDate(wantedDate, leftAvail, fullChars, shortChars)
-            val datePattern = if (dateFit.useShort) shortPattern else fullPattern
-            views.setCharSequence(R.id.week_date, "setFormat12Hour", datePattern)
-            views.setCharSequence(R.id.week_date, "setFormat24Hour", datePattern)
+            val patterns = listOf(
+                context.getString(R.string.week_date_format),
+                context.getString(R.string.week_date_format_mid),
+                context.getString(R.string.week_date_format_short)
+            )
+            val chars = IntArray(patterns.size) {
+                java.text.SimpleDateFormat(patterns[it], java.util.Locale.getDefault()).format(nowDate).length
+            }
+            val wantedDate = WidgetFont.scaled((if (tight) 12f else 14f) * fill, fontPct)
+            // Trừ chỗ icon (16dp + 4dp) ở đầu dòng.
+            val dateFit = WidgetFont.fitDate(wantedDate, leftAvail - 20f, chars)
+            views.setCharSequence(R.id.week_date, "setFormat12Hour", patterns[dateFit.tier])
+            views.setCharSequence(R.id.week_date, "setFormat24Hour", patterns[dateFit.tier])
             views.setTextViewTextSize(R.id.week_date, sp, dateFit.sp)
             val lunarText = context.getString(lunarRes, l.day, l.month)
-            val lunarSp = WidgetFont.fitSp(WidgetFont.scaled(if (tight) 11f else 13f, fontPct), leftAvail - 18f, lunarText.length.toFloat(), WidgetFont.TEXT_EM)
+            val lunarSp = WidgetFont.fitSp(
+                WidgetFont.scaled((if (tight) 11f else 13f) * fill, fontPct), leftAvail - 20f,
+                lunarText.length.toFloat(), WidgetFont.TEXT_EM
+            )
             views.setTextViewTextSize(R.id.week_lunar, sp, lunarSp)
 
             WidgetBackground.applyText(
@@ -195,12 +205,12 @@ class WeekWidgetProvider : AppWidgetProvider() {
                 listOf(R.id.week_time, R.id.week_temp) + DAY.toList(),
                 listOf(R.id.week_sec, R.id.week_date, R.id.week_lunar, R.id.week_city, R.id.week_cond, R.id.week_range) + NAME.toList() + LUNAR.toList()
             )
-            WidgetBackground.applyIconTint(context, views, listOf(R.id.week_lunar_icon))
+            WidgetBackground.applyIconTint(context, views, listOf(R.id.week_lunar_icon, R.id.week_date_icon))
             // Khối giờ chiếm tối đa nửa chiều rộng; cỡ chữ lớn thì tự co để không đè sang khối thời tiết.
-            WidgetBackground.applyClockSize(context, views, R.id.week_time, if (tight) 34f else 40f, splitSeconds = true, availDp = w * 0.5f - 12f)
-            WidgetBackground.applySeconds(context, views, R.id.week_sec, if (tight) 40f else 48f)
+            WidgetBackground.applyClockSize(context, views, R.id.week_time, (if (tight) 34f else 40f) * fill, splitSeconds = true, availDp = w * 0.5f - 12f)
+            WidgetBackground.applySeconds(context, views, R.id.week_sec, (if (tight) 40f else 48f) * fill)
             WidgetTap.bind(context, views, R.id.week_time, TapTarget.ALARMS)
-            WidgetTap.bind(context, views, R.id.week_date, TapTarget.CALENDAR)
+            WidgetTap.bind(context, views, R.id.week_date_row, TapTarget.CALENDAR)
             WidgetTap.bind(context, views, R.id.week_lunar_row, TapTarget.CALENDAR)
             WidgetTap.bind(context, views, R.id.week_temp, TapTarget.HOME)
             WidgetTap.bind(context, views, R.id.week_cond, TapTarget.HOME)

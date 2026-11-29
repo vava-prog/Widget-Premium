@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Biểu tượng ngày dương: mặt trời có tia. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M17,12A5,5 0 1,0 7,12A5,5 0 1,0 17,12Z"
+        android:strokeColor="#E6FFFFFF"
+        android:strokeWidth="1.9" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,2.5V4.8M12,19.2V21.5M2.5,12H4.8M19.2,12H21.5M5.3,5.3L6.9,6.9M17.1,17.1L18.7,18.7M5.3,18.7L6.9,17.1M17.1,6.9L18.7,5.3"
+        android:strokeColor="#E6FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.9" />
+</vector>

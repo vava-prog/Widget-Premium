@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Biểu tượng ngày âm: trăng khuyết và một ngôi sao. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M20,14.5A8.5,8.5 0 1,1 9.5,4A6.8,6.8 0 0,0 20,14.5Z"
+        android:strokeColor="#E6FFFFFF"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.9" />
+    <path
+        android:fillColor="#E6FFFFFF"
+        android:pathData="M17.5,4.2L18.1,5.7L19.6,6.3L18.1,6.9L17.5,8.4L16.9,6.9L15.4,6.3L16.9,5.7Z" />
+</vector>

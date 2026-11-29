@@ -60,20 +60,30 @@ class WidgetFontTest {
 
     @Test
     fun fitDateUsesFullWhenItFits() {
-        val fit = WidgetFont.fitDate(14f, 300f, 21, 9)
-        assertFalse(fit.useShort)
+        val fit = WidgetFont.fitDate(14f, 300f, intArrayOf(21, 15, 9))
+        assertEquals(0, fit.tier)
         assertEquals(14f, fit.sp, 0.001f)
     }
 
     @Test
-    fun fitDateShrinksThenSwitchesToShort() {
+    fun fitDateShrinksThenFallsBackToShorterForms() {
         // 21 ký tự * 0,64 = 13,44 em: vừa 168dp ở cỡ 12,5 (>= 80% của 14) nên chỉ co chữ.
-        val shrunk = WidgetFont.fitDate(14f, 168f, 21, 9)
-        assertFalse(shrunk.useShort)
+        val shrunk = WidgetFont.fitDate(14f, 168f, intArrayOf(21, 15, 9))
+        assertEquals(0, shrunk.tier)
         assertTrue(shrunk.sp < 14f)
-        // Khung hẹp: co quá 20% thì dùng dạng ngắn.
-        val narrow = WidgetFont.fitDate(14f, 120f, 21, 9)
-        assertTrue(narrow.useShort)
-        assertTrue(narrow.sp * 9 * WidgetFont.TEXT_EM <= 120f + 0.5f)
+        // 140dp: bản đầy đủ phải co dưới 80%, bản vừa (15 ký tự) vừa ở cỡ 14.
+        val mid = WidgetFont.fitDate(14f, 140f, intArrayOf(21, 15, 9))
+        assertEquals(1, mid.tier)
+        // 80dp: chỉ bản gọn (9 ký tự) còn hợp lý.
+        val narrow = WidgetFont.fitDate(14f, 80f, intArrayOf(21, 15, 9))
+        assertEquals(2, narrow.tier)
+        assertTrue(narrow.sp * 9 * WidgetFont.TEXT_EM <= 80f + 0.5f)
+    }
+
+    @Test
+    fun fillFactorStaysWithinBounds() {
+        assertEquals(1f, WidgetFont.fillFactor(250, 110), 0.001f)
+        assertEquals(1.2f, WidgetFont.fillFactor(360, 200), 0.001f)
+        assertEquals(1.4f, WidgetFont.fillFactor(900, 900), 0.001f)
     }
 }
