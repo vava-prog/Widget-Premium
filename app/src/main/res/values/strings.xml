@@ -308,4 +308,14 @@
     <string name="sheet_element_truc">Hành: %1$s · Trực: %2$s</string>
     <string name="sheet_terms">%1$s: %2$s · %3$s: %4$s</string>
     <string name="sheet_week_day">Tuần %1$d · Ngày thứ %2$d trong năm</string>
+    <string name="holiday_press">Báo chí Cách mạng</string>
+    <string name="holiday_family_vn">Gia đình Việt Nam</string>
+    <string name="holiday_war_martyrs">Thương binh liệt sĩ</string>
+    <string name="holiday_entrepreneurs">Doanh nhân Việt Nam</string>
+    <string name="holiday_army">Quân đội Nhân dân</string>
+    <string name="holiday_new_year_eve">Giao thừa</string>
+    <string name="dash_holidays_title">NGÀY LỄ THÁNG NÀY</string>
+    <string name="dash_holidays_none">Tháng này không có ngày lễ.</string>
+    <string name="dash_holiday_today">Hôm nay</string>
+    <string name="dash_holiday_in_days">Còn %1$d ngày</string>
 </resources>

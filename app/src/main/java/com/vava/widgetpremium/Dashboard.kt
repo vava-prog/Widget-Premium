@@ -177,6 +177,32 @@ fun Dashboard() {
             }
         }
 
+        val monthHolidays = remember(today) { VietCalendar.monthEvents(java.time.YearMonth.from(today)) }
+        SoftCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.dash_holidays_title), style = MaterialTheme.typography.labelLarge, color = AppColors.Muted)
+                if (monthHolidays.isEmpty()) Text(stringResource(R.string.dash_holidays_none), color = AppColors.Muted)
+                monthHolidays.forEach { (date, holiday) ->
+                    val l = VietCalendar.lunarOf(date)
+                    val diff = java.time.temporal.ChronoUnit.DAYS.between(today, date).toInt()
+                    val color = if (diff < 0) AppColors.Muted else AppColors.Blue
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(holidayRes(holiday)), fontWeight = FontWeight.Bold, color = color)
+                            Text(
+                                "%02d/%02d · %d/%d ÂL".format(date.dayOfMonth, date.monthValue, l.day, l.month),
+                                style = MaterialTheme.typography.bodySmall, color = AppColors.Muted
+                            )
+                        }
+                        if (diff >= 0) Text(
+                            if (diff == 0) stringResource(R.string.dash_holiday_today) else stringResource(R.string.dash_holiday_in_days, diff),
+                            style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = AppColors.Orange
+                        )
+                    }
+                }
+            }
+        }
+
         SoftCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(

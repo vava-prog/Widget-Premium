@@ -87,6 +87,15 @@ class VietCalendarTest {
         assertEquals(events.map { it.first }, events.map { it.first }.sorted())
     }
 
+    @Test fun newYearEveIsDayBeforeTet() {
+        val eve = LocalDate.of(2026, 2, 16)
+        assertTrue(Holiday.NEW_YEAR_EVE in VietCalendar.holidays(eve, VietCalendar.lunarOf(eve)))
+        val tet = LocalDate.of(2026, 2, 17)
+        assertTrue(Holiday.NEW_YEAR_EVE !in VietCalendar.holidays(tet, VietCalendar.lunarOf(tet)))
+        val d = LocalDate.of(2026, 6, 21)
+        assertTrue(Holiday.PRESS in VietCalendar.holidays(d, VietCalendar.lunarOf(d)))
+    }
+
     @Test fun reminderRules() {
         assertTrue(ReminderRules.isValid(2000L, 1000L))
         assertFalse(ReminderRules.isValid(1000L, 1000L))

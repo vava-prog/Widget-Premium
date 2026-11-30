@@ -9,7 +9,8 @@ enum class Direction { N, NE, E, SE, S, SW, W, NW }
 
 enum class Holiday {
     NEW_YEAR, PARTY_FOUNDING, VALENTINE, WOMEN_INTL, LIBERATION, LABOUR, CHILDREN, NATIONAL,
-    WOMEN_VN, TEACHERS, CHRISTMAS,
+    WOMEN_VN, TEACHERS, CHRISTMAS, PRESS, FAMILY_VN, WAR_MARTYRS, ENTREPRENEURS, ARMY,
+    NEW_YEAR_EVE,
     TET, TET_2, TET_3, FIRST_FULL_MOON, HAN_THUC, HUNG_KINGS, BUDDHA, DOAN_NGO, VU_LAN, MID_AUTUMN, KITCHEN_GODS
 }
 
@@ -197,7 +198,9 @@ object VietCalendar {
         (1 to 1) to Holiday.NEW_YEAR, (3 to 2) to Holiday.PARTY_FOUNDING, (14 to 2) to Holiday.VALENTINE,
         (8 to 3) to Holiday.WOMEN_INTL, (30 to 4) to Holiday.LIBERATION, (1 to 5) to Holiday.LABOUR,
         (1 to 6) to Holiday.CHILDREN, (2 to 9) to Holiday.NATIONAL, (20 to 10) to Holiday.WOMEN_VN,
-        (20 to 11) to Holiday.TEACHERS, (25 to 12) to Holiday.CHRISTMAS
+        (20 to 11) to Holiday.TEACHERS, (25 to 12) to Holiday.CHRISTMAS,
+        (21 to 6) to Holiday.PRESS, (28 to 6) to Holiday.FAMILY_VN, (27 to 7) to Holiday.WAR_MARTYRS,
+        (13 to 10) to Holiday.ENTREPRENEURS, (22 to 12) to Holiday.ARMY
     )
 
     private val LUNAR = mapOf(
@@ -211,6 +214,9 @@ object VietCalendar {
         val list = ArrayList<Holiday>(2)
         SOLAR[date.dayOfMonth to date.monthValue]?.let { list.add(it) }
         if (!lunar.isLeap) LUNAR[lunar.day to lunar.month]?.let { list.add(it) }
+        // Giao thừa: ngày cuối năm âm lịch, tức ngay trước mùng 1 tháng Giêng (tháng 12 thiếu hay đủ đều đúng).
+        val next = lunarOf(date.plusDays(1))
+        if (next.day == 1 && next.month == 1 && !next.isLeap) list.add(Holiday.NEW_YEAR_EVE)
         return list
     }
 

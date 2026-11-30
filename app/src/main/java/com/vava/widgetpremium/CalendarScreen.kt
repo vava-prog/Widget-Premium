@@ -78,7 +78,7 @@ private const val PAGES = 2400
 private const val BASE_PAGE = PAGES / 2
 private val CELL_HEIGHT = 54.dp
 
-private fun holidayRes(h: Holiday): Int = when (h) {
+internal fun holidayRes(h: Holiday): Int = when (h) {
     Holiday.NEW_YEAR -> R.string.holiday_new_year
     Holiday.PARTY_FOUNDING -> R.string.holiday_party_founding
     Holiday.VALENTINE -> R.string.holiday_valentine
@@ -101,6 +101,12 @@ private fun holidayRes(h: Holiday): Int = when (h) {
     Holiday.VU_LAN -> R.string.holiday_vu_lan
     Holiday.MID_AUTUMN -> R.string.holiday_mid_autumn
     Holiday.KITCHEN_GODS -> R.string.holiday_kitchen_gods
+    Holiday.PRESS -> R.string.holiday_press
+    Holiday.FAMILY_VN -> R.string.holiday_family_vn
+    Holiday.WAR_MARTYRS -> R.string.holiday_war_martyrs
+    Holiday.ENTREPRENEURS -> R.string.holiday_entrepreneurs
+    Holiday.ARMY -> R.string.holiday_army
+    Holiday.NEW_YEAR_EVE -> R.string.holiday_new_year_eve
 }
 
 private fun directionRes(d: Direction): Int = when (d) {
