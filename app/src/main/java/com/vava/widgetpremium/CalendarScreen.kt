@@ -327,34 +327,18 @@ private fun DayDetail(date: LocalDate, today: LocalDate) {
     val good = VietCalendar.isHoangDao(lunar.month, chi)
     val goodHours = remember(date) { VietCalendar.goodHours(chi) }
     val nowChi = if (date == today) VietCalendar.hourChi(LocalDateTime.now().hour) else -1
-    val weekday = date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.cal_detail_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(
-                "$weekday, ${date.dayOfMonth}/${date.monthValue}/${date.year}",
-                style = MaterialTheme.typography.titleLarge
-            )
-            Text(
-                stringResource(
-                    R.string.cal_lunar_fmt, lunar.day, lunar.month,
-                    if (lunar.isLeap) stringResource(R.string.cal_leap_suffix) else "",
-                    LunarCalendar.yearName(lunar.year)
-                )
-            )
-            Text(stringResource(R.string.cal_day_name, VietCalendar.dayName(date)))
             Text(
                 stringResource(if (good) R.string.cal_good_day else R.string.cal_bad_day),
                 fontWeight = FontWeight.SemiBold,
                 color = if (good) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
             )
             holidays.forEach { Text("★ " + stringResource(holidayRes(it)), color = MaterialTheme.colorScheme.error) }
+            // Tiết khí hiện tại và kế tiếp đã có ở thẻ tờ lịch phía trên; ở đây chỉ nhắc khi tiết bắt đầu đúng hôm nay.
             val termStart = remember(date) { VietCalendar.solarTermStartingOn(date) }
-            Text(
-                if (termStart != null) stringResource(R.string.cal_term_today, VietCalendar.TERMS[termStart])
-                else stringResource(R.string.cal_term_current, VietCalendar.TERMS[VietCalendar.solarTermIndex(date)])
-            )
-            Text(stringResource(R.string.cal_truc, VietCalendar.TRUC[VietCalendar.trucIndex(date)]))
+            if (termStart != null) Text(stringResource(R.string.cal_term_today, VietCalendar.TERMS[termStart]))
             Text(stringResource(R.string.cal_clash, VietCalendar.CHI[VietCalendar.clashChi(date)]))
             Text(stringResource(R.string.cal_luc_dieu, VietCalendar.LUC_DIEU[VietCalendar.lucDieuIndex(lunar)]))
             val mansion = remember(date) { VietCalendar.mansion(date) }
@@ -368,16 +352,11 @@ private fun DayDetail(date: LocalDate, today: LocalDate) {
             )
             if (VietCalendar.isNguyetKy(lunar)) Text(stringResource(R.string.cal_nguyet_ky), color = MaterialTheme.colorScheme.error)
             if (VietCalendar.isTamNuong(lunar)) Text(stringResource(R.string.cal_tam_nuong), color = MaterialTheme.colorScheme.error)
-            Text(stringResource(R.string.cal_good_hours), style = MaterialTheme.typography.labelLarge)
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 HourDial(
                     good = goodHours,
                     currentChi = nowChi,
-                    centerLines = listOf(
-                        stringResource(R.string.cal_year_line, LunarCalendar.yearName(lunar.year)),
-                        stringResource(R.string.cal_month_line, VietCalendar.lunarMonthName(lunar)),
-                        stringResource(R.string.cal_day_name, VietCalendar.dayName(date))
-                    )
+                    centerLines = listOf(stringResource(R.string.cal_good_hours))
                 )
             }
             Text(
@@ -588,7 +567,6 @@ private fun DaySheetCard(date: LocalDate, today: LocalDate) {
     val chi = VietCalendar.dayChiIndex(date)
     val goodNames = remember(date) { VietCalendar.goodHours(chi).joinToString(", ") { VietCalendar.CHI[it] } }
     val hourChi = if (date == today) VietCalendar.hourChi(LocalDateTime.now().hour) else 0
-    val mansion = remember(date) { VietCalendar.mansion(date) }
     val weekdayVi = date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
     val weekdayEn = date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
     val monthEn = date.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
@@ -625,7 +603,7 @@ private fun DaySheetCard(date: LocalDate, today: LocalDate) {
             Text(stringResource(R.string.sheet_good_hours, goodNames), fontWeight = FontWeight.SemiBold)
             Text(
                 stringResource(
-                    R.string.sheet_element_star_truc, VietCalendar.dayElement(date), mansion.name,
+                    R.string.sheet_element_truc, VietCalendar.dayElement(date),
                     VietCalendar.TRUC[VietCalendar.trucIndex(date)]
                 )
             )

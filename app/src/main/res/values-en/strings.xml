@@ -123,8 +123,6 @@
     <string name="rs_test">Send a test notification now</string>
     <string name="rs_test_text">This is a test notification from Widget Premium.</string>
     <string name="cal_term_today">Solar term: %1$s (starts today)</string>
-    <string name="cal_term_current">Solar term: %1$s</string>
-    <string name="cal_truc">Trực (12 day officers): %1$s</string>
     <string name="cal_nguyet_ky">Nguyệt kỵ day (lunar 5, 14, 23): by folk custom, avoid big undertakings.</string>
     <string name="cal_tam_nuong">Tam nương day (lunar 3, 7, 13, 18, 22, 27): by folk custom, avoid starting new things.</string>
     <string name="style_title">Widget appearance</string>
@@ -307,7 +305,7 @@
     <string name="sheet_lunar_month">Lunar month %1$d</string>
     <string name="sheet_hour_line">Hour %1$s</string>
     <string name="sheet_good_hours">Auspicious hours: %1$s</string>
-    <string name="sheet_element_star_truc">Element: %1$s · Star: %2$s · Day officer: %3$s</string>
+    <string name="sheet_element_truc">Element: %1$s · Day officer: %2$s</string>
     <string name="sheet_terms">%1$s: %2$s · %3$s: %4$s</string>
     <string name="sheet_week_day">Week %1$d · Day %2$d of the year</string>
 </resources>
