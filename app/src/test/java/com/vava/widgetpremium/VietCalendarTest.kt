@@ -96,6 +96,14 @@ class VietCalendarTest {
         assertTrue(Holiday.PRESS in VietCalendar.holidays(d, VietCalendar.lunarOf(d)))
     }
 
+    @Test fun officialLeaveRanges() {
+        val feb = OfficialLeave.inMonth(YearMonth.of(2027, 2))
+        assertEquals(listOf(LocalDate.of(2027, 2, 4) to LocalDate.of(2027, 2, 10)), feb.map { it.start to it.end })
+        assertEquals(LeaveKind.NATIONAL_DAY, OfficialLeave.inMonth(YearMonth.of(2027, 9)).single().kind)
+        assertTrue(OfficialLeave.inMonth(YearMonth.of(2026, 11)).isEmpty())
+        assertTrue(Holiday.LABOUR.dayOff && Holiday.HUNG_KINGS.dayOff && !Holiday.VALENTINE.dayOff)
+    }
+
     @Test fun reminderRules() {
         assertTrue(ReminderRules.isValid(2000L, 1000L))
         assertFalse(ReminderRules.isValid(1000L, 1000L))

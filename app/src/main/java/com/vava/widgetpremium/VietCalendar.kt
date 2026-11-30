@@ -7,12 +7,35 @@ import java.time.YearMonth
 /** Ngày lễ và sự kiện, tên hiển thị lấy từ chuỗi tài nguyên ở lớp giao diện. */
 enum class Direction { N, NE, E, SE, S, SW, W, NW }
 
-enum class Holiday {
-    NEW_YEAR, PARTY_FOUNDING, VALENTINE, WOMEN_INTL, LIBERATION, LABOUR, CHILDREN, NATIONAL,
+/** `dayOff`: ngày nghỉ hưởng lương theo Bộ luật Lao động 2019, Điều 112. */
+enum class Holiday(val dayOff: Boolean = false) {
+    NEW_YEAR(true), PARTY_FOUNDING, VALENTINE, WOMEN_INTL, LIBERATION(true), LABOUR(true), CHILDREN, NATIONAL(true),
     WOMEN_VN, TEACHERS, CHRISTMAS, PRESS, FAMILY_VN, WAR_MARTYRS, ENTREPRENEURS, ARMY,
-    NEW_YEAR_EVE,
-    TET, TET_2, TET_3, FIRST_FULL_MOON, HAN_THUC, HUNG_KINGS, BUDDHA, DOAN_NGO, VU_LAN, MID_AUTUMN, KITCHEN_GODS
+    NEW_YEAR_EVE(true),
+    TET(true), TET_2(true), TET_3(true), FIRST_FULL_MOON, HAN_THUC, HUNG_KINGS(true), BUDDHA, DOAN_NGO, VU_LAN, MID_AUTUMN, KITCHEN_GODS
 }
+
+enum class LeaveKind { TET, NATIONAL_DAY }
+
+/** Đợt nghỉ liên tục đã được cơ quan nhà nước công bố (gồm cả ngày nghỉ hằng tuần liền kề). */
+data class LeaveRange(val kind: LeaveKind, val start: LocalDate, val end: LocalDate)
+
+/**
+ * Lịch nghỉ công bố chính thức, nhập tay từ nguồn công khai (không tải mạng):
+ * - Công văn 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ (Tết 2027 nghỉ 7 ngày, Quốc khánh 2027 nghỉ 4 ngày).
+ * - Thông báo của Bộ Nội vụ về lịch nghỉ cụ thể cho công chức, viên chức.
+ * Doanh nghiệp tư nhân có thể sắp xếp ngày nghỉ khác nhưng không ít hơn quy định.
+ */
+object OfficialLeave {
+    val ranges: List<LeaveRange> = listOf(
+        LeaveRange(LeaveKind.TET, LocalDate.of(2027, 2, 4), LocalDate.of(2027, 2, 10)),
+        LeaveRange(LeaveKind.NATIONAL_DAY, LocalDate.of(2027, 9, 2), LocalDate.of(2027, 9, 5))
+    )
+
+    fun inMonth(month: YearMonth): List<LeaveRange> =
+        ranges.filter { it.start <= month.atEndOfMonth() && it.end >= month.atDay(1) }
+}
+
 
 /** Phần tính toán thuần của tab Lịch Việt: can chi ngày, hoàng đạo, giờ hoàng đạo, ngày lễ, lưới tháng. */
 object VietCalendar {

@@ -318,4 +318,9 @@
     <string name="dash_holidays_none">No holidays this month.</string>
     <string name="dash_holiday_today">Today</string>
     <string name="dash_holiday_in_days">In %1$d days</string>
+    <string name="leave_tag">Day off</string>
+    <string name="leave_tet">Lunar New Year 2027 break</string>
+    <string name="leave_national_day">National Day 2027 break</string>
+    <string name="leave_range_fmt">%1$s – %2$s</string>
+    <string name="leave_source">Sources: Labour Code 2019 (Article 112); Government Office Official Letter 10065/VPCP-KGVX of 02/10/2026 and the Ministry of Home Affairs notice. Schedule for civil servants; employers may arrange differently. Built into the app, no network needed.</string>
 </resources>

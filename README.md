@@ -21,6 +21,8 @@
 - Ghi chú theo ngày và nhắc việc.
 - Lịch âm được tính trực tiếp trên máy bằng thuật toán, không cần mạng.
 
+- Ngày lễ Việt Nam: tính tự động từ lịch dương và âm, đánh dấu ngày nghỉ hưởng lương theo Bộ luật Lao động 2019 (Điều 112), kèm lịch nghỉ Tết và Quốc khánh 2027 theo Công văn 10065/VPCP-KGVX (02/10/2026) và thông báo của Bộ Nội vụ. Dữ liệu nằm sẵn trong app, không cần mạng; cập nhật `OfficialLeave` trong `VietCalendar.kt` mỗi năm khi có thông báo mới.
+
 ### Giao diện
 - **Màn hình chính sáng:** thẻ thời tiết xanh trời có minh họa, bốn thẻ chỉ số (độ ẩm, gió, UV, áp suất), dự báo 24 giờ có tốc độ gió, thông tin âm lịch và thiên văn. Nút Cài đặt nổi ở góc dưới bên phải gom: cỡ chữ ứng dụng (80–130%), thêm widget, đổi biểu tượng ngày/đêm, cảnh báo, chẩn đoán, hướng dẫn và giới thiệu.
 - **Kiểu widget thông tin:** Thông số hệ thống / Cổ điển (thời tiết, pin, nhiệt độ máy) / Đơn giản (chỉ thời tiết). Widget lịch tuần có nút làm mới thời tiết.

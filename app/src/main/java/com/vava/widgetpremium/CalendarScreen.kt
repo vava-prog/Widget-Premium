@@ -435,6 +435,23 @@ private fun NoteRow(note: Note, onToggle: () -> Unit, onEdit: () -> Unit, onDele
     }
 }
 
+internal fun leaveNameRes(k: LeaveKind): Int = when (k) {
+    LeaveKind.TET -> R.string.leave_tet
+    LeaveKind.NATIONAL_DAY -> R.string.leave_national_day
+}
+
+@Composable
+internal fun LeaveRanges(month: YearMonth, color: androidx.compose.ui.graphics.Color) {
+    OfficialLeave.inMonth(month).forEach { r ->
+        val f = java.time.format.DateTimeFormatter.ofPattern("dd/MM")
+        Text(
+            stringResource(leaveNameRes(r.kind)) + ": " +
+                stringResource(R.string.leave_range_fmt, f.format(r.start), f.format(r.end)),
+            fontWeight = FontWeight.Bold, color = color
+        )
+    }
+}
+
 @Composable
 private fun MonthEvents(month: YearMonth) {
     val events = remember(month) { VietCalendar.monthEvents(month) }
@@ -445,8 +462,11 @@ private fun MonthEvents(month: YearMonth) {
             events.forEach { (date, holiday) ->
                 val lunar = VietCalendar.lunarOf(date)
                 Text("%02d/%02d (%d/%d ÂL) · ".format(date.dayOfMonth, date.monthValue, lunar.day, lunar.month) +
-                    stringResource(holidayRes(holiday)))
+                    stringResource(holidayRes(holiday)) + if (holiday.dayOff) " · " + stringResource(R.string.leave_tag) else "")
             }
+            LeaveRanges(month, MaterialTheme.colorScheme.error)
+            if (OfficialLeave.inMonth(month).isNotEmpty() || events.any { it.second.dayOff })
+                Text(stringResource(R.string.leave_source), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

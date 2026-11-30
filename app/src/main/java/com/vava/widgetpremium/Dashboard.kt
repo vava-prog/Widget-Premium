@@ -181,14 +181,19 @@ fun Dashboard() {
         SoftCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.dash_holidays_title), style = MaterialTheme.typography.labelLarge, color = AppColors.Muted)
-                if (monthHolidays.isEmpty()) Text(stringResource(R.string.dash_holidays_none), color = AppColors.Muted)
+                if (monthHolidays.isEmpty() && OfficialLeave.inMonth(java.time.YearMonth.from(today)).isEmpty())
+                    Text(stringResource(R.string.dash_holidays_none), color = AppColors.Muted)
+                LeaveRanges(java.time.YearMonth.from(today), AppColors.Orange)
                 monthHolidays.forEach { (date, holiday) ->
                     val l = VietCalendar.lunarOf(date)
                     val diff = java.time.temporal.ChronoUnit.DAYS.between(today, date).toInt()
                     val color = if (diff < 0) AppColors.Muted else AppColors.Blue
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Column(Modifier.weight(1f)) {
-                            Text(stringResource(holidayRes(holiday)), fontWeight = FontWeight.Bold, color = color)
+                            Text(
+                                stringResource(holidayRes(holiday)) + if (holiday.dayOff) " · " + stringResource(R.string.leave_tag) else "",
+                                fontWeight = FontWeight.Bold, color = color
+                            )
                             Text(
                                 "%02d/%02d · %d/%d ÂL".format(date.dayOfMonth, date.monthValue, l.day, l.month),
                                 style = MaterialTheme.typography.bodySmall, color = AppColors.Muted
