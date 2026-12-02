@@ -1,3 +1,4 @@
+@file:OptIn(ExperimentalLayoutApi::class)
 package com.vava.widgetpremium
 
 import android.content.Context
@@ -11,6 +12,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -79,7 +82,7 @@ fun StyleSection(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             FilterChip(
                 selected = style.theme == WidgetTheme.STANDARD,
                 onClick = { change(StyleStore.withTheme(context, style, WidgetTheme.STANDARD)) },
@@ -199,7 +202,7 @@ fun StyleSection(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(stringResource(R.string.style_text), style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             FilterChip(selected = style.textTone == TextTone.AUTO, onClick = { change(style.copy(textTone = TextTone.AUTO)) },
                 label = { Text(stringResource(R.string.style_text_auto)) })
             FilterChip(selected = style.textTone == TextTone.LIGHT, onClick = { change(style.copy(textTone = TextTone.LIGHT)) },
@@ -228,7 +231,7 @@ fun StyleSection(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
             }
         }
         Text(stringResource(R.string.style_mode), style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             FilterChip(selected = style.mode == DayMode.AUTO, onClick = { change(style.copy(mode = DayMode.AUTO)) },
                 label = { Text(stringResource(R.string.style_mode_auto)) })
             FilterChip(selected = style.mode == DayMode.DAY, onClick = { change(style.copy(mode = DayMode.DAY)) },
@@ -259,7 +262,7 @@ fun StyleSection(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
         }
         toggle(R.string.disp_tap, style.tapEnabled) { change(style.copy(tapEnabled = it)) }
         Text(stringResource(R.string.disp_hour_format), style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             FilterChip(selected = style.hourFormat == HourFormat.SYSTEM, onClick = { change(style.copy(hourFormat = HourFormat.SYSTEM)) }, label = { Text(stringResource(R.string.disp_hour_system)) })
             FilterChip(selected = style.hourFormat == HourFormat.H24, onClick = { change(style.copy(hourFormat = HourFormat.H24)) }, label = { Text(stringResource(R.string.disp_hour_24)) })
             FilterChip(selected = style.hourFormat == HourFormat.H12, onClick = { change(style.copy(hourFormat = HourFormat.H12)) }, label = { Text(stringResource(R.string.disp_hour_12)) })
@@ -301,7 +304,7 @@ fun StyleSection(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
             steps = (WidgetFont.MAX_SCALE - WidgetFont.MIN_SCALE) / WidgetFont.STEP - 1
         )
         Text(stringResource(R.string.font_weight), style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             listOf(
                 FontWeightChoice.LIGHT to (R.string.font_light to FontWeight.Light),
                 FontWeightChoice.NORMAL to (R.string.font_normal to FontWeight.Normal),
@@ -332,13 +335,13 @@ fun StyleSection(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
             }
         }
         Text(stringResource(R.string.disp_info_mode), style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             FilterChip(selected = style.infoMode == InfoMode.SYSTEM, onClick = { change(style.copy(infoMode = InfoMode.SYSTEM)) }, label = { Text(stringResource(R.string.disp_info_system)) })
             FilterChip(selected = style.infoMode == InfoMode.CLASSIC, onClick = { change(style.copy(infoMode = InfoMode.CLASSIC)) }, label = { Text(stringResource(R.string.disp_info_classic)) })
             FilterChip(selected = style.infoMode == InfoMode.SIMPLE, onClick = { change(style.copy(infoMode = InfoMode.SIMPLE)) }, label = { Text(stringResource(R.string.disp_info_simple)) })
         }
         Text(stringResource(R.string.disp_week_mode), style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             FilterChip(selected = style.weekMode == WeekMode.LUNAR, onClick = { change(style.copy(weekMode = WeekMode.LUNAR)) }, label = { Text(stringResource(R.string.disp_week_lunar)) })
             FilterChip(selected = style.weekMode == WeekMode.WEATHER, onClick = { change(style.copy(weekMode = WeekMode.WEATHER)) }, label = { Text(stringResource(R.string.disp_week_weather)) })
             FilterChip(selected = style.weekMode == WeekMode.HOURLY, onClick = { change(style.copy(weekMode = WeekMode.HOURLY)) }, label = { Text(stringResource(R.string.disp_week_hourly)) })
@@ -389,7 +392,7 @@ private class PreviewFrame(context: Context) : FrameLayout(context) {
 fun StylePreview(style: WidgetStyle) {
     var kind by rememberSaveable { mutableStateOf(PreviewKind.WEEK) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             PreviewKind.values().forEach { k ->
                 FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(stringResource(k.labelRes)) })
             }
