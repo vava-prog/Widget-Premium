@@ -25,7 +25,7 @@ object WeatherApi {
             "$FORECAST?latitude=$lat&longitude=$lon" +
                 "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,surface_pressure,uv_index" +
                 "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max" +
-                "&hourly=temperature_2m,weather_code,wind_speed_10m" +
+                "&hourly=temperature_2m,weather_code,wind_speed_10m,precipitation_probability" +
                 "&timezone=auto&forecast_days=7"
         )
     }

@@ -26,7 +26,11 @@ data class DayForecast(
 )
 
 /** Một giờ dự báo; `windKmh` null với dữ liệu lưu từ bản cũ. */
-data class HourForecast(val time: String, val tempC: Double, val code: Int, val windKmh: Double? = null)
+data class HourForecast(
+    val time: String, val tempC: Double, val code: Int, val windKmh: Double? = null,
+    /** Khả năng mưa theo giờ (%), null với dữ liệu lưu từ bản cũ. */
+    val rainPercent: Int? = null
+)
 
 data class Weather(
     val tempC: Double,
@@ -129,12 +133,14 @@ object WeatherParsers {
             val temps = hourly.optJSONArray("temperature_2m")
             val codes = hourly.optJSONArray("weather_code")
             val winds = hourly.optJSONArray("wind_speed_10m")
+            val rains = hourly.optJSONArray("precipitation_probability")
             if (time != null && temps != null && codes != null) {
                 val n = minOf(time.length(), temps.length(), codes.length())
                 for (i in 0 until n) {
                     if (temps.isNull(i)) continue
                     val wind = if (winds == null || winds.isNull(i)) null else winds.optDouble(i, Double.NaN).takeIf { !it.isNaN() }
-                    hours.add(HourForecast(time.getString(i), temps.getDouble(i), codes.optInt(i, -1), wind))
+                    val rain = if (rains == null || rains.isNull(i)) null else rains.optInt(i).coerceIn(0, 100)
+                    hours.add(HourForecast(time.getString(i), temps.getDouble(i), codes.optInt(i, -1), wind, rain))
                 }
             }
         }

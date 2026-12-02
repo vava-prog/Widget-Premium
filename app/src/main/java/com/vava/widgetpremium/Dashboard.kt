@@ -167,10 +167,49 @@ fun Dashboard() {
                                 Text(Condition.fromWmo(h.code).emoji(Astro.isDayAt(h.time, w!!.days)), fontSize = 24.sp)
                                 Text(Math.round(h.tempC).toString() + "°", fontWeight = FontWeight.Bold, color = fg)
                                 Text(
-                                    h.windKmh?.let { Math.round(it).toString() + " km/h" } ?: "–",
-                                    fontSize = 10.sp, color = sub, textAlign = TextAlign.Center
+                                    h.rainPercent?.let { "$it%" } ?: (h.windKmh?.let { Math.round(it).toString() + " km/h" } ?: "–"),
+                                    fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                    color = if (selected) sub else AppColors.Blue, textAlign = TextAlign.Center
                                 )
                             }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (w != null && w.days.isNotEmpty()) {
+            SoftCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.dash_forecast_days_title, w.days.size), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = AppColors.Ink)
+                    val lo = w.days.minOf { it.minC }
+                    val hi = w.days.maxOf { it.maxC }
+                    val span = (hi - lo).coerceAtLeast(1.0)
+                    w.days.forEachIndexed { i, d ->
+                        val date = runCatching { java.time.LocalDate.parse(d.date) }.getOrNull()
+                        val dayName = if (i == 0) stringResource(R.string.dash_day_today)
+                        else date?.dayOfWeek?.getDisplayName(TextStyle.FULL, Locale.getDefault())
+                            ?.replaceFirstChar { it.titlecase(Locale.getDefault()) } ?: d.date
+                        val start = ((d.minC - lo) / span).toFloat().coerceIn(0f, 1f)
+                        val width = ((d.maxC - d.minC) / span).toFloat().coerceIn(0.04f, 1f - start)
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Column(Modifier.weight(1.3f)) {
+                                Text(dayName, fontWeight = FontWeight.Bold, color = AppColors.Ink, maxLines = 1)
+                                Text(Formats.shortDate(d.date), style = MaterialTheme.typography.bodySmall, color = AppColors.Muted)
+                            }
+                            Text(Condition.fromWmo(d.code).emoji(true), fontSize = 22.sp)
+                            Text(
+                                d.rainPercent?.let { "$it%" } ?: "–", Modifier.widthIn(min = 40.dp),
+                                fontWeight = FontWeight.Bold, color = AppColors.Blue, textAlign = TextAlign.End, maxLines = 1
+                            )
+                            Text(Math.round(d.minC).toString() + "°", Modifier.widthIn(min = 30.dp), color = AppColors.Muted, textAlign = TextAlign.End, maxLines = 1)
+                            Row(Modifier.weight(1.6f).height(8.dp).clip(RoundedCornerShape(4.dp)).background(AppColors.Tile)) {
+                                if (start > 0f) androidx.compose.foundation.layout.Spacer(Modifier.weight(start))
+                                androidx.compose.foundation.layout.Box(Modifier.weight(width).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(AppColors.Blue))
+                                val rest = 1f - start - width
+                                if (rest > 0.001f) androidx.compose.foundation.layout.Spacer(Modifier.weight(rest))
+                            }
+                            Text(Math.round(d.maxC).toString() + "°", Modifier.widthIn(min = 30.dp), fontWeight = FontWeight.Bold, color = AppColors.Ink, textAlign = TextAlign.End, maxLines = 1)
                         }
                     }
                 }
