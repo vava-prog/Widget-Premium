@@ -35,8 +35,8 @@
     <string name="location_default_name">Vị trí của máy</string>
     <string name="location_denied">Chưa cấp quyền vị trí. Bạn vẫn có thể tìm và chọn thành phố thủ công.</string>
     <string name="location_unavailable">Không lấy được vị trí. Hãy bật định vị của máy hoặc chọn thành phố thủ công.</string>
-    <string name="weather_privacy">Khi tìm và lấy dự báo, tên thành phố và tọa độ được gửi tới Open-Meteo. Nút "Dùng vị trí của máy" chỉ lấy vị trí gần đúng một lần khi bạn bấm, làm tròn khoảng 1 km, không theo dõi và không chạy nền. Ứng dụng không gửi gì khác.</string>
-    <string name="weather_attribution">Dữ liệu thời tiết: Open-Meteo.com</string>
+    <string name="weather_privacy">Khi tìm và lấy dự báo, tên thành phố và tọa độ được gửi tới Open-Meteo; giờ trăng mọc/lặn lấy từ MET Na Uy (api.met.no) bằng tọa độ làm tròn, một lần mỗi ngày. Nút "Dùng vị trí của máy" chỉ lấy vị trí gần đúng một lần khi bạn bấm, làm tròn khoảng 1 km, không theo dõi và không chạy nền. Ứng dụng không gửi gì khác.</string>
+    <string name="weather_attribution">Dữ liệu thời tiết: Open-Meteo.com. Giờ trăng mọc/lặn: MET Norway (CC BY 4.0).</string>
     <string name="cond_clear">Trời nắng</string>
     <string name="cond_partly">Có mây</string>
     <string name="cond_cloudy">Nhiều mây</string>
@@ -144,7 +144,7 @@
     <string name="dash_day_length">Độ dài ngày</string>
     <string name="dash_day_length_fmt">%1$d giờ %2$d phút</string>
     <string name="dash_moon">Pha mặt trăng</string>
-    <string name="dash_moon_note">Giờ trăng mọc và trăng lặn chưa hiển thị vì chưa có nguồn dữ liệu miễn phí đáng tin.</string>
+    <string name="dash_moon_note">Giờ trăng mọc và lặn lấy từ MET Na Uy (CC BY 4.0), tải một lần mỗi ngày khi có mạng; mất mạng thì hiện –.</string>
     <string name="dash_hourly_title">DỰ BÁO 24 GIỜ</string>
     <string name="dash_hourly_empty">Chưa có dữ liệu theo giờ. Dữ liệu sẽ có sau lần làm mới thời tiết tới.</string>
     <string name="moon_new">Trăng mới</string>
@@ -328,4 +328,6 @@
     <string name="dash_holidays_more">Xem ngày lễ 12 tháng tới</string>
     <string name="dash_holidays_less">Thu gọn</string>
     <string name="dash_holidays_month">Tháng %1$d/%2$d</string>
+    <string name="dash_moonrise">Trăng mọc</string>
+    <string name="dash_moonset">Trăng lặn</string>
 </resources>

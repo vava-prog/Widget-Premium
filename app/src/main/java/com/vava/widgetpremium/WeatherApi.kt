@@ -10,6 +10,9 @@ import java.util.Locale
 object WeatherApi {
     private const val GEOCODING = "https://geocoding-api.open-meteo.com/v1/search"
     private const val FORECAST = "https://api.open-meteo.com/v1/forecast"
+    private const val MOON = "https://api.met.no/weatherapi/sunrise/3.0/moon"
+    /** MET Norway yêu cầu User-Agent nhận diện ứng dụng kèm địa chỉ liên hệ. */
+    private const val USER_AGENT = "WidgetPremium/1.0 github.com/vava-prog/Widget-Premium"
 
     @Throws(IOException::class)
     fun searchCities(query: String): List<City> {
@@ -30,9 +33,23 @@ object WeatherApi {
         )
     }
 
+    /** Giờ trăng mọc/lặn từ MET Norway (CC BY 4.0). Tọa độ làm tròn 4 chữ số theo điều khoản của họ. */
     @Throws(IOException::class)
-    private fun get(url: String): String {
+    fun fetchMoonJson(city: City, localDate: String, utcOffsetSec: Int): String {
+        val lat = String.format(Locale.US, "%.4f", city.latitude)
+        val lon = String.format(Locale.US, "%.4f", city.longitude)
+        return get("$MOON?lat=$lat&lon=$lon&date=$localDate&offset=${offsetText(utcOffsetSec)}", USER_AGENT)
+    }
+
+    fun offsetText(sec: Int): String {
+        val m = Math.abs(sec) / 60
+        return String.format(Locale.US, "%s%02d:%02d", if (sec < 0) "-" else "+", m / 60, m % 60)
+    }
+
+    @Throws(IOException::class)
+    private fun get(url: String, userAgent: String? = null): String {
         val connection = URL(url).openConnection() as HttpURLConnection
+        if (userAgent != null) connection.setRequestProperty("User-Agent", userAgent)
         connection.connectTimeout = 10_000
         connection.readTimeout = 10_000
         try {

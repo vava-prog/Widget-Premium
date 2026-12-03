@@ -18,6 +18,18 @@ object WeatherRepository {
      * Tải dự báo mới cho thành phố đã chọn rồi làm mới widget.
      * Trả true nếu thành công hoặc chưa chọn thành phố (không có gì phải làm), false nếu lỗi mạng hoặc dữ liệu hỏng.
      */
+    /** Giờ trăng chỉ tải một lần mỗi ngày; lỗi không làm hỏng việc làm mới thời tiết. */
+    private fun refreshMoon(context: Context, city: City, utcOffsetSec: Int) {
+        val date = java.time.Instant.now().plusSeconds(utcOffsetSec.toLong()).atZone(java.time.ZoneOffset.UTC).toLocalDate().toString()
+        if (WeatherStore.moon(context, city, date) != null) return
+        try {
+            WeatherParsers.parseMoon(WeatherApi.fetchMoonJson(city, date, utcOffsetSec))
+                ?.let { WeatherStore.saveMoon(context, city, date, it) }
+        } catch (e: IOException) {
+        } catch (e: JSONException) {
+        }
+    }
+
     suspend fun refresh(context: Context): Boolean {
         val city = WeatherStore.city(context) ?: return true
         val ok = withContext(Dispatchers.IO) {
@@ -27,6 +39,7 @@ object WeatherRepository {
                     false
                 } else {
                     WeatherStore.saveForecast(context, json, System.currentTimeMillis())
+                    refreshMoon(context, city, WeatherParsers.parseWeather(json)!!.utcOffsetSec)
                     true
                 }
             } catch (e: IOException) {

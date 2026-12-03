@@ -35,8 +35,8 @@
     <string name="location_default_name">My location</string>
     <string name="location_denied">Location permission not granted. You can still search and pick a city manually.</string>
     <string name="location_unavailable">Could not get your location. Turn on location on your device or pick a city manually.</string>
-    <string name="weather_privacy">When you search and fetch forecasts, the city name and coordinates are sent to Open-Meteo. The "Use my device location" button gets an approximate location once when you tap it, rounded to about 1 km, with no tracking and nothing in the background. Nothing else is sent.</string>
-    <string name="weather_attribution">Weather data: Open-Meteo.com</string>
+    <string name="weather_privacy">When you search and fetch forecasts, the city name and coordinates are sent to Open-Meteo; moonrise and moonset come from MET Norway (api.met.no) using rounded coordinates, once a day. The "Use my device location" button gets an approximate location once when you tap it, rounded to about 1 km, with no tracking and nothing in the background. Nothing else is sent.</string>
+    <string name="weather_attribution">Weather data: Open-Meteo.com. Moonrise and moonset: MET Norway (CC BY 4.0).</string>
     <string name="cond_clear">Clear</string>
     <string name="cond_partly">Partly cloudy</string>
     <string name="cond_cloudy">Cloudy</string>
@@ -144,7 +144,7 @@
     <string name="dash_day_length">Day length</string>
     <string name="dash_day_length_fmt">%1$dh %2$dm</string>
     <string name="dash_moon">Moon phase</string>
-    <string name="dash_moon_note">Moonrise and moonset are not shown: there is no reliable free data source.</string>
+    <string name="dash_moon_note">Moonrise and moonset come from MET Norway (CC BY 4.0), fetched once a day when online; shown as – when offline.</string>
     <string name="dash_hourly_title">24-HOUR FORECAST</string>
     <string name="dash_hourly_empty">No hourly data yet. It will appear after the next weather refresh.</string>
     <string name="moon_new">New moon</string>
@@ -328,4 +328,6 @@
     <string name="dash_holidays_more">See holidays for the next 12 months</string>
     <string name="dash_holidays_less">Collapse</string>
     <string name="dash_holidays_month">Month %1$d/%2$d</string>
+    <string name="dash_moonrise">Moonrise</string>
+    <string name="dash_moonset">Moonset</string>
 </resources>

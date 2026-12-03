@@ -72,6 +72,7 @@ fun Dashboard() {
     val sunrise = Astro.clockOf(todayForecast?.sunrise)
     val sunset = Astro.clockOf(todayForecast?.sunset)
     val dayLength = Astro.dayLengthMinutes(todayForecast?.sunrise, todayForecast?.sunset)
+    val moonTimes = if (city != null && cityIso != null) WeatherStore.moon(context, city, cityIso.substring(0, 10)) else null
     val moon = Astro.moonPhase(lunar.day)
     val weekday = today.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
         .replaceFirstChar { it.titlecase(Locale.getDefault()) }
@@ -274,6 +275,10 @@ fun Dashboard() {
                         R.drawable.ic_daylength, AppColors.Blue, stringResource(R.string.dash_day_length),
                         dayLength?.let { stringResource(R.string.dash_day_length_fmt, it / 60, it % 60) } ?: "–", Modifier.weight(1f)
                     )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    HighlightTile(R.drawable.ic_moon, Color(0xFF7B6FD6), stringResource(R.string.dash_moonrise), moonTimes?.rise ?: "–", Modifier.weight(1f))
+                    HighlightTile(R.drawable.ic_moon, Color(0xFF7B6FD6), stringResource(R.string.dash_moonset), moonTimes?.set ?: "–", Modifier.weight(1f))
                 }
                 HighlightTile(
                     R.drawable.ic_moon, Color(0xFF7B6FD6), stringResource(R.string.dash_moon),

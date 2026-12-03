@@ -77,7 +77,20 @@ enum class Condition(val emoji: String) {
     }
 }
 
+/** Giờ trăng mọc/lặn theo giờ địa phương của thành phố, dạng "HH:mm"; null nếu hôm đó không có. */
+data class MoonTimes(val rise: String?, val set: String?)
+
 object WeatherParsers {
+    /** Đọc phản hồi MET Norway `/sunrise/3.0/moon`: `properties.moonrise.time`, `properties.moonset.time` (có độ lệch múi giờ). */
+    fun parseMoon(json: String): MoonTimes? {
+        val props = JSONObject(json).optJSONObject("properties") ?: return null
+        fun clock(key: String): String? {
+            val t = props.optJSONObject(key)?.optString("time", "").orEmpty()
+            return if (t.length >= 16 && t[10] == 'T') t.substring(11, 16) else null
+        }
+        return MoonTimes(clock("moonrise"), clock("moonset"))
+    }
+
     fun parseCities(json: String): List<City> {
         val results = JSONObject(json).optJSONArray("results") ?: return emptyList()
         val list = ArrayList<City>()

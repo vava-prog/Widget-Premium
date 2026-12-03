@@ -37,6 +37,25 @@ object WeatherStore {
         prefs(context).edit().putString("forecast", json).putLong("fetched_at", nowMs).apply()
     }
 
+    /** Lưu giờ trăng của một ngày cho thành phố hiện tại (rỗng nếu hôm đó không có mọc/lặn). */
+    fun saveMoon(context: Context, city: City, date: String, moon: MoonTimes) {
+        prefs(context).edit()
+            .putString("moon_key", moonKey(city, date))
+            .putString("moon_rise", moon.rise.orEmpty())
+            .putString("moon_set", moon.set.orEmpty())
+            .apply()
+    }
+
+    /** Giờ trăng đã lưu cho đúng thành phố và ngày; null nếu chưa có. */
+    fun moon(context: Context, city: City, date: String): MoonTimes? {
+        val p = prefs(context)
+        if (p.getString("moon_key", null) != moonKey(city, date)) return null
+        return MoonTimes(p.getString("moon_rise", "")?.ifEmpty { null }, p.getString("moon_set", "")?.ifEmpty { null })
+    }
+
+    private fun moonKey(city: City, date: String) =
+        String.format(java.util.Locale.US, "%.4f,%.4f|%s", city.latitude, city.longitude, date)
+
     fun fetchedAtMs(context: Context): Long = prefs(context).getLong("fetched_at", 0L)
 
     fun cached(context: Context): Weather? {
