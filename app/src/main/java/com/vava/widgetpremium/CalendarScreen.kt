@@ -195,6 +195,7 @@ fun CalendarScreen(modifier: Modifier = Modifier) {
             }) { Text(stringResource(R.string.cal_today)) }
         }
 
+        MonthEvents(month)
         DaySheetCard(selected, today)
         DayDetail(selected, today)
 
@@ -221,7 +222,6 @@ fun CalendarScreen(modifier: Modifier = Modifier) {
             }
         }
 
-        MonthEvents(month)
     }
 
     if (showDialog) {
