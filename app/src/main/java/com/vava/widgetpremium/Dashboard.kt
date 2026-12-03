@@ -223,25 +223,22 @@ fun Dashboard() {
                 if (monthHolidays.isEmpty() && OfficialLeave.inMonth(java.time.YearMonth.from(today)).isEmpty())
                     Text(stringResource(R.string.dash_holidays_none), color = AppColors.Muted)
                 LeaveRanges(java.time.YearMonth.from(today), AppColors.Orange)
-                monthHolidays.forEach { (date, holiday) ->
-                    val l = VietCalendar.lunarOf(date)
-                    val diff = java.time.temporal.ChronoUnit.DAYS.between(today, date).toInt()
-                    val color = if (diff < 0) AppColors.Muted else AppColors.Blue
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                stringResource(holidayRes(holiday)) + if (holiday.dayOff) " · " + stringResource(R.string.leave_tag) else "",
-                                fontWeight = FontWeight.Bold, color = color
-                            )
-                            Text(
-                                "%02d/%02d · %d/%d ÂL".format(date.dayOfMonth, date.monthValue, l.day, l.month),
-                                style = MaterialTheme.typography.bodySmall, color = AppColors.Muted
-                            )
-                        }
-                        if (diff >= 0) Text(
-                            if (diff == 0) stringResource(R.string.dash_holiday_today) else stringResource(R.string.dash_holiday_in_days, diff),
-                            style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = AppColors.Orange
+                monthHolidays.forEach { (date, holiday) -> HolidayRow(date, holiday, today) }
+                var showMore by remember { mutableStateOf(false) }
+                val upcoming = remember(today) { VietCalendar.upcomingMonths(today, 12) }
+                androidx.compose.material3.TextButton(onClick = { showMore = !showMore }) {
+                    Text(stringResource(if (showMore) R.string.dash_holidays_less else R.string.dash_holidays_more), fontWeight = FontWeight.Bold)
+                }
+                if (showMore) {
+                    if (upcoming.isEmpty()) Text(stringResource(R.string.dash_holidays_none), color = AppColors.Muted)
+                    upcoming.forEach { (month, events) ->
+                        Text(
+                            stringResource(R.string.dash_holidays_month, month.monthValue, month.year),
+                            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = AppColors.Ink,
+                            modifier = Modifier.padding(top = 6.dp)
                         )
+                        LeaveRanges(month, AppColors.Orange)
+                        events.forEach { (date, holiday) -> HolidayRow(date, holiday, today) }
                     }
                 }
             }
@@ -282,5 +279,28 @@ fun Dashboard() {
                 Text(stringResource(R.string.dash_moon_note), style = MaterialTheme.typography.bodySmall, color = AppColors.Muted)
             }
         }
+    }
+}
+
+@Composable
+private fun HolidayRow(date: java.time.LocalDate, holiday: Holiday, today: java.time.LocalDate) {
+    val l = VietCalendar.lunarOf(date)
+    val diff = java.time.temporal.ChronoUnit.DAYS.between(today, date).toInt()
+    val color = if (diff < 0) AppColors.Muted else AppColors.Blue
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(holidayRes(holiday)) + if (holiday.dayOff) " · " + stringResource(R.string.leave_tag) else "",
+                fontWeight = FontWeight.Bold, color = color
+            )
+            Text(
+                "%02d/%02d/%d · %d/%d ÂL".format(date.dayOfMonth, date.monthValue, date.year, l.day, l.month),
+                style = MaterialTheme.typography.bodySmall, color = AppColors.Muted
+            )
+        }
+        if (diff >= 0) Text(
+            if (diff == 0) stringResource(R.string.dash_holiday_today) else stringResource(R.string.dash_holiday_in_days, diff),
+            style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = AppColors.Orange
+        )
     }
 }

@@ -325,4 +325,7 @@
     <string name="leave_source">Nguồn: Bộ luật Lao động 2019 (Điều 112); Công văn 10065/VPCP-KGVX ngày 02/10/2026 và thông báo của Bộ Nội vụ. Lịch nghỉ cho công chức, viên chức; doanh nghiệp có thể sắp xếp khác. Dữ liệu có sẵn trong app, không cần mạng.</string>
     <string name="dash_forecast_days_title">DỰ BÁO %1$d NGÀY</string>
     <string name="dash_day_today">Hôm nay</string>
+    <string name="dash_holidays_more">Xem ngày lễ 12 tháng tới</string>
+    <string name="dash_holidays_less">Thu gọn</string>
+    <string name="dash_holidays_month">Tháng %1$d/%2$d</string>
 </resources>

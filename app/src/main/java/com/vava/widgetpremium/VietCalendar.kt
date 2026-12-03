@@ -270,6 +270,19 @@ object VietCalendar {
         return cells
     }
 
+    /**
+     * Ngày lễ của `months` tháng liền sau tháng chứa `from` (qua năm mới vẫn tính, tối đa 12 tháng).
+     * Tháng không có ngày lễ và không có đợt nghỉ chính thức thì bỏ qua.
+     */
+    fun upcomingMonths(from: LocalDate, months: Int = 12): List<Pair<YearMonth, List<Pair<LocalDate, Holiday>>>> {
+        val first = YearMonth.from(from)
+        return (1..months.coerceIn(0, 12)).mapNotNull { i ->
+            val m = first.plusMonths(i.toLong())
+            val ev = monthEvents(m)
+            if (ev.isEmpty() && OfficialLeave.inMonth(m).isEmpty()) null else m to ev
+        }
+    }
+
     /** Các ngày lễ trong một tháng dương, theo thứ tự ngày. */
     fun monthEvents(month: YearMonth): List<Pair<LocalDate, Holiday>> {
         val out = ArrayList<Pair<LocalDate, Holiday>>()

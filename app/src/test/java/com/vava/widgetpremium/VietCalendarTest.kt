@@ -104,6 +104,15 @@ class VietCalendarTest {
         assertTrue(Holiday.LABOUR.dayOff && Holiday.HUNG_KINGS.dayOff && !Holiday.VALENTINE.dayOff)
     }
 
+    @Test fun upcomingMonthsCrossYearAndCapped() {
+        val up = VietCalendar.upcomingMonths(LocalDate.of(2026, 12, 3), 12)
+        assertTrue(up.size <= 12)
+        assertEquals(YearMonth.of(2027, 1), up.first().first) // tháng 1/2027 có Tết Dương lịch
+        assertTrue(up.any { it.first == YearMonth.of(2027, 2) && it.second.any { e -> e.second == Holiday.TET } })
+        assertTrue(up.none { it.first <= YearMonth.of(2026, 12) || it.first > YearMonth.of(2027, 12) })
+        assertEquals(up.map { it.first }, up.map { it.first }.sorted())
+    }
+
     @Test fun reminderRules() {
         assertTrue(ReminderRules.isValid(2000L, 1000L))
         assertFalse(ReminderRules.isValid(1000L, 1000L))
