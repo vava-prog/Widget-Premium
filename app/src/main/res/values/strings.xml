@@ -330,4 +330,6 @@
     <string name="dash_holidays_month">Tháng %1$d/%2$d</string>
     <string name="dash_moonrise">Trăng mọc</string>
     <string name="dash_moonset">Trăng lặn</string>
+    <string name="location_working">Đang lấy vị trí…</string>
+    <string name="location_done">Đã lấy vị trí: %1$s (làm tròn khoảng 1 km). Đang tải dự báo.</string>
 </resources>

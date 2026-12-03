@@ -30,6 +30,13 @@ object WeatherRepository {
         }
     }
 
+    /** Tải giờ trăng của hôm nay nếu chưa có (ví dụ vừa cập nhật app khi bản dự báo còn mới). */
+    suspend fun ensureMoon(context: Context) {
+        val city = WeatherStore.city(context) ?: return
+        val w = WeatherStore.cached(context) ?: return
+        withContext(Dispatchers.IO) { refreshMoon(context, city, w.utcOffsetSec) }
+    }
+
     suspend fun refresh(context: Context): Boolean {
         val city = WeatherStore.city(context) ?: return true
         val ok = withContext(Dispatchers.IO) {

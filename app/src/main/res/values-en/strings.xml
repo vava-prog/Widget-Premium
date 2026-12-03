@@ -330,4 +330,6 @@
     <string name="dash_holidays_month">Month %1$d/%2$d</string>
     <string name="dash_moonrise">Moonrise</string>
     <string name="dash_moonset">Moonset</string>
+    <string name="location_working">Getting your location…</string>
+    <string name="location_done">Location found: %1$s (rounded to about 1 km). Loading the forecast.</string>
 </resources>

@@ -64,6 +64,11 @@ fun Dashboard() {
         }
     }
     val today = now.toLocalDate()
+    var moonTick by remember { mutableStateOf(0) }
+    LaunchedEffect(today, weather != null) {
+        WeatherRepository.ensureMoon(context)
+        moonTick++
+    }
     val lunar = remember(today) { VietCalendar.lunarOf(today) }
     val city = WeatherStore.city(context)
     val w = weather
@@ -72,7 +77,7 @@ fun Dashboard() {
     val sunrise = Astro.clockOf(todayForecast?.sunrise)
     val sunset = Astro.clockOf(todayForecast?.sunset)
     val dayLength = Astro.dayLengthMinutes(todayForecast?.sunrise, todayForecast?.sunset)
-    val moonTimes = if (city != null && cityIso != null) WeatherStore.moon(context, city, cityIso.substring(0, 10)) else null
+    val moonTimes = if (moonTick >= 0 && city != null && cityIso != null) WeatherStore.moon(context, city, cityIso.substring(0, 10)) else null
     val moon = Astro.moonPhase(lunar.day)
     val weekday = today.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
         .replaceFirstChar { it.titlecase(Locale.getDefault()) }

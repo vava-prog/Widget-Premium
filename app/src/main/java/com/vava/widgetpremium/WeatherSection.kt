@@ -11,6 +11,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +39,7 @@ fun WeatherSection() {
     var weather by remember { mutableStateOf(WeatherStore.cached(context)) }
     var busy by remember { mutableStateOf(false) }
     var messageRes by remember { mutableStateOf<Int?>(null) }
+    var notice by remember { mutableStateOf<String?>(null) }
 
     fun refreshWeather() {
         scope.launch {
@@ -53,11 +55,14 @@ fun WeatherSection() {
         scope.launch {
             busy = true
             messageRes = null
+            notice = context.getString(R.string.location_working)
             val found = DeviceLocation.currentCity(context)
+            notice = null
             if (found == null) {
                 messageRes = R.string.location_unavailable
             } else {
                 WeatherStore.saveCity(context, found)
+                notice = context.getString(R.string.location_done, found.label)
                 city = found
                 weather = null
                 results = emptyList()
@@ -96,6 +101,7 @@ fun WeatherSection() {
                 scope.launch {
                     busy = true
                     messageRes = null
+                    notice = null
                     try {
                         val found = withContext(Dispatchers.IO) { WeatherApi.searchCities(query) }
                         results = found
@@ -126,6 +132,9 @@ fun WeatherSection() {
             ) { Text(candidate.label) }
         }
 
+        notice?.let {
+            Text(it, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+        }
         messageRes?.let {
             Text(stringResource(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         }
