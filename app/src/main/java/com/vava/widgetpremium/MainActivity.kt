@@ -17,6 +17,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -124,7 +126,7 @@ private fun AppRoot(startTab: Int, textPercent: Int, onTextPercent: (Int) -> Uni
             }
         }
     ) { padding ->
-        Surface(Modifier.fillMaxSize().padding(padding), color = MaterialTheme.colorScheme.background) {
+        Surface(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(), color = MaterialTheme.colorScheme.background) {
             if (tab == 0) HomeScreen()
             else CalendarScreen(Modifier.verticalScroll(rememberScrollState()))
         }

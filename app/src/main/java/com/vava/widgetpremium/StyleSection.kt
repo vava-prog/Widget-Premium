@@ -107,20 +107,10 @@ fun StyleSection(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
             )
         }
         Text(stringResource(R.string.style_accent), style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             WidgetPalette.ACCENTS.forEachIndexed { index, color ->
                 val selected = index == style.accentIndex
-                Box(
-                    Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(Color(color))
-                        .border(
-                            BorderStroke(if (selected) 3.dp else 1.dp, if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline),
-                            CircleShape
-                        )
-                        .clickable { change(style.copy(accentIndex = index)) }
-                )
+                Swatch(Color(color), selected, 36.dp) { change(style.copy(accentIndex = index)) }
             }
         }
         Text(stringResource(R.string.style_opacity, opacity.toInt()), style = MaterialTheme.typography.labelLarge)
@@ -213,20 +203,10 @@ fun StyleSection(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
         FilterChip(selected = style.textTone == TextTone.CUSTOM, onClick = { change(style.copy(textTone = TextTone.CUSTOM)) },
             label = { Text(stringResource(R.string.style_text_custom)) })
         if (style.textTone == TextTone.CUSTOM) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 WidgetPalette.CUSTOM_TEXT_COLORS.forEach { color ->
                     val selected = (color or (0xFF shl 24)) == style.customTextColor
-                    Box(
-                        Modifier
-                            .size(32.dp)
-                            .clip(CircleShape)
-                            .background(Color(color))
-                            .border(
-                                BorderStroke(if (selected) 3.dp else 1.dp, if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline),
-                                CircleShape
-                            )
-                            .clickable { change(style.copy(customTextColor = color)) }
-                    )
+                    Swatch(Color(color), selected, 32.dp) { change(style.copy(customTextColor = color)) }
                 }
             }
         }
@@ -318,20 +298,10 @@ fun StyleSection(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
             }
         }
         Text(stringResource(R.string.disp_today_color), style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             WidgetPalette.TODAY_SWATCHES.forEachIndexed { index, color ->
                 val selected = index == style.todayColorIndex
-                Box(
-                    Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(Color(color))
-                        .border(
-                            BorderStroke(if (selected) 3.dp else 1.dp, if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline),
-                            CircleShape
-                        )
-                        .clickable { change(style.copy(todayColorIndex = index)) }
-                )
+                Swatch(Color(color), selected, 32.dp) { change(style.copy(todayColorIndex = index)) }
             }
         }
         Text(stringResource(R.string.disp_info_mode), style = MaterialTheme.typography.labelLarge)
@@ -428,5 +398,22 @@ fun StylePreview(style: WidgetStyle) {
                 }
             )
         }
+    }
+}
+
+/** Ô chọn màu tròn; vùng chạm tối thiểu 48 dp dù hình tròn nhỏ hơn. */
+@Composable
+private fun Swatch(color: Color, selected: Boolean, size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
+    Box(Modifier.size(48.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .size(size)
+                .clip(CircleShape)
+                .background(color)
+                .border(
+                    BorderStroke(if (selected) 3.dp else 1.dp, if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline),
+                    CircleShape
+                )
+        )
     }
 }

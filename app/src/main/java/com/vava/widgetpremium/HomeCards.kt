@@ -203,7 +203,7 @@ fun MetricTile(iconRes: Int, label: String, value: String, unit: String?, modifi
 
 private fun valueWithUnit(value: String, unit: String?): AnnotatedString = buildAnnotatedString {
     withStyle(SpanStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = AppColors.Ink)) { append(value) }
-    if (unit != null) withStyle(SpanStyle(fontSize = 10.sp, color = AppColors.Muted)) { append(" $unit") }
+    if (unit != null) withStyle(SpanStyle(fontSize = 11.sp, color = AppColors.Muted)) { append(" $unit") }
 }
 
 /** Ô nhấn mạnh trong ngày: icon màu, nhãn và giá trị. */
@@ -214,7 +214,7 @@ fun HighlightTile(iconRes: Int, tint: Color, label: String, value: String, modif
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Icon(painterResource(iconRes), null, Modifier.size(28.dp), tint = tint)
-        Column {
+        Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = AppColors.Muted)
             Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = AppColors.Ink)
         }

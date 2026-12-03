@@ -92,7 +92,7 @@ fun Dashboard() {
                 )
             }
             Text(
-                "%02d:%02d".format(now.hour, now.minute), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = AppColors.Blue
+                "%02d:%02d".format(now.hour, now.minute), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = AppColors.Blue, softWrap = false
             )
         }
 
@@ -182,6 +182,7 @@ fun Dashboard() {
             SoftCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.dash_forecast_days_title, w.days.size), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = AppColors.Ink)
+                    val bigText = LocalDensity.current.fontScale > 1.3f
                     val lo = w.days.minOf { it.minC }
                     val hi = w.days.maxOf { it.maxC }
                     val span = (hi - lo).coerceAtLeast(1.0)
@@ -203,11 +204,13 @@ fun Dashboard() {
                                 fontWeight = FontWeight.Bold, color = AppColors.Blue, textAlign = TextAlign.End, maxLines = 1
                             )
                             Text(Math.round(d.minC).toString() + "°", Modifier.widthIn(min = 30.dp), color = AppColors.Muted, textAlign = TextAlign.End, maxLines = 1)
+                            if (!bigText) {
                             Row(Modifier.weight(1.6f).height(8.dp).clip(RoundedCornerShape(4.dp)).background(AppColors.Tile)) {
                                 if (start > 0f) androidx.compose.foundation.layout.Spacer(Modifier.weight(start))
                                 androidx.compose.foundation.layout.Box(Modifier.weight(width).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(AppColors.Blue))
                                 val rest = 1f - start - width
                                 if (rest > 0.001f) androidx.compose.foundation.layout.Spacer(Modifier.weight(rest))
+                            }
                             }
                             Text(Math.round(d.maxC).toString() + "°", Modifier.widthIn(min = 30.dp), fontWeight = FontWeight.Bold, color = AppColors.Ink, textAlign = TextAlign.End, maxLines = 1)
                         }

@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.vava.widgetpremium
 
 import androidx.compose.foundation.layout.heightIn
@@ -19,6 +20,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -313,7 +316,7 @@ private fun DayCell(date: LocalDate, selected: Boolean, isToday: Boolean, hasNot
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
-                fontSize = 10.sp,
+                fontSize = 11.sp,
                 color = scheme.onSurfaceVariant
             )
         }
@@ -487,7 +490,7 @@ private fun NoteDialog(day: LocalDate, initial: Note?, onDismiss: () -> Unit, on
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (initial == null) R.string.notes_new else R.string.notes_edit)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = text, onValueChange = { text = it; error = null },
                     placeholder = { Text(stringResource(R.string.notes_hint)) },
@@ -500,7 +503,7 @@ private fun NoteDialog(day: LocalDate, initial: Note?, onDismiss: () -> Unit, on
                 }
                 if (remind) {
                     Text(stringResource(R.string.notes_remind_at, REMIND_FORMAT.format(time)))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         OutlinedButton(onClick = {
                             DatePickerDialog(context, { _, y, m, d ->
                                 time = time.withYear(y).withMonth(m + 1).withDayOfMonth(d); error = null
