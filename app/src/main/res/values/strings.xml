@@ -306,7 +306,6 @@
     <string name="sheet_hour_line">Giờ %1$s</string>
     <string name="sheet_good_hours">Giờ hoàng đạo: %1$s</string>
     <string name="sheet_element_truc">Hành: %1$s · Trực: %2$s</string>
-    <string name="sheet_terms">%1$s: %2$s · %3$s: %4$s</string>
     <string name="sheet_week_day">Tuần %1$d · Ngày thứ %2$d trong năm</string>
     <string name="holiday_press">Báo chí Cách mạng</string>
     <string name="holiday_family_vn">Gia đình Việt Nam</string>
@@ -332,4 +331,8 @@
     <string name="dash_moonset">Trăng lặn</string>
     <string name="location_working">Đang lấy vị trí…</string>
     <string name="location_done">Đã lấy vị trí: %1$s (làm tròn khoảng 1 km). Đang tải dự báo.</string>
+    <string name="sheet_term_label">TIẾT KHÍ</string>
+    <string name="sheet_term_current">Hiện tại: %1$s (từ %2$s)</string>
+    <string name="sheet_term_next">Tiếp theo: %1$s, ngày %2$s (còn %3$d ngày)</string>
+    <string name="cal_lunar_short">Âm lịch %1$d/%2$d</string>
 </resources>

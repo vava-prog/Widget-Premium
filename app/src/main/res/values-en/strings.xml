@@ -306,7 +306,6 @@
     <string name="sheet_hour_line">Hour %1$s</string>
     <string name="sheet_good_hours">Auspicious hours: %1$s</string>
     <string name="sheet_element_truc">Element: %1$s · Day officer: %2$s</string>
-    <string name="sheet_terms">%1$s: %2$s · %3$s: %4$s</string>
     <string name="sheet_week_day">Week %1$d · Day %2$d of the year</string>
     <string name="holiday_press">Vietnam Revolutionary Press Day</string>
     <string name="holiday_family_vn">Vietnamese Family Day</string>
@@ -332,4 +331,8 @@
     <string name="dash_moonset">Moonset</string>
     <string name="location_working">Getting your location…</string>
     <string name="location_done">Location found: %1$s (rounded to about 1 km). Loading the forecast.</string>
+    <string name="sheet_term_label">SOLAR TERM</string>
+    <string name="sheet_term_current">Now: %1$s (since %2$s)</string>
+    <string name="sheet_term_next">Next: %1$s on %2$s (in %3$d days)</string>
+    <string name="cal_lunar_short">Lunar %1$d/%2$d</string>
 </resources>

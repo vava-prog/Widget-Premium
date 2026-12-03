@@ -42,6 +42,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -466,12 +467,35 @@ private fun MonthEvents(month: YearMonth) {
             if (events.isEmpty()) Text(stringResource(R.string.cal_no_events), color = MaterialTheme.colorScheme.onSurfaceVariant)
             events.forEach { (date, holiday) ->
                 val lunar = VietCalendar.lunarOf(date)
-                Text("%02d/%02d (%d/%d ÂL) · ".format(date.dayOfMonth, date.monthValue, lunar.day, lunar.month) +
-                    stringResource(holidayRes(holiday)) + if (holiday.dayOff) " · " + stringResource(R.string.leave_tag) else "")
+                val off = holiday.dayOff
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Surface(
+                        color = if (off) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer,
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text(
+                            "%02d/%02d".format(date.dayOfMonth, date.monthValue),
+                            Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                            fontWeight = FontWeight.Bold, softWrap = false,
+                            color = if (off) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(holidayRes(holiday)), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        Text(
+                            stringResource(R.string.cal_lunar_short, lunar.day, lunar.month),
+                            style = MaterialTheme.typography.bodySmall, color = AppColors.LunarText
+                        )
+                    }
+                    if (off) Text(
+                        stringResource(R.string.leave_tag), fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.error
+                    )
+                }
             }
             LeaveRanges(month, MaterialTheme.colorScheme.error)
             if (OfficialLeave.inMonth(month).isNotEmpty() || events.any { it.second.dayOff })
-                Text(stringResource(R.string.leave_source), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.leave_source), style = MaterialTheme.typography.bodySmall, color = AppColors.LunarText)
         }
     }
 }
@@ -639,12 +663,20 @@ private fun DaySheetCard(date: LocalDate, today: LocalDate) {
                 )
             )
             if (current != null && next != null) {
-                Text(
-                    stringResource(
-                        R.string.sheet_terms, VietCalendar.TERMS[current.first], short(current.second),
-                        VietCalendar.TERMS[next.first], short(next.second)
-                    )
-                )
+                val daysLeft = java.time.temporal.ChronoUnit.DAYS.between(date, next.second).toInt()
+                Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(stringResource(R.string.sheet_term_label), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = accent)
+                        Text(
+                            stringResource(R.string.sheet_term_current, VietCalendar.TERMS[current.first], short(current.second)),
+                            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            stringResource(R.string.sheet_term_next, VietCalendar.TERMS[next.first], short(next.second), daysLeft),
+                            fontWeight = FontWeight.SemiBold, color = AppColors.LunarText
+                        )
+                    }
+                }
             }
             Text(
                 stringResource(R.string.sheet_week_day, week, date.dayOfYear),
