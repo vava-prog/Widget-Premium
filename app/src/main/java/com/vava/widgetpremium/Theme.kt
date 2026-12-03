@@ -17,6 +17,8 @@ object AppColors {
     val Tile = Color(0xFFF3F6FB)
     val Ink = Color(0xFF16202E)
     val Muted = Color(0xFF6B7A8F)
+    /** Chữ ngày âm trong lưới lịch: đậm hơn Muted để đạt tương phản khoảng 8:1 trên nền trắng. */
+    val LunarText = Color(0xFF3E4C60)
     val Amber = Color(0xFFF2A516)
     val Orange = Color(0xFFF26B3A)
 }

@@ -316,8 +316,10 @@ private fun DayCell(date: LocalDate, selected: Boolean, isToday: Boolean, hasNot
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
-                fontSize = 11.sp,
-                color = scheme.onSurfaceVariant
+                fontSize = 12.sp,
+                // Mùng 1 và rằm là ngày quan trọng: đậm và màu nhấn; ngày thường dùng xám đậm, dễ đọc hơn nhãn mờ.
+                fontWeight = if (lunar.day == 1 || lunar.day == 15) FontWeight.Bold else FontWeight.Medium,
+                color = if (lunar.day == 1 || lunar.day == 15) scheme.primary else AppColors.LunarText
             )
         }
         if (hasNote) {
