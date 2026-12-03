@@ -196,6 +196,7 @@ fun CalendarScreen(modifier: Modifier = Modifier) {
         }
 
         MonthEvents(month)
+        YearEvents(month.year)
         DaySheetCard(selected, today)
         DayDetail(selected, today)
 
@@ -449,44 +450,100 @@ internal fun LeaveRanges(month: YearMonth, color: androidx.compose.ui.graphics.C
     }
 }
 
+internal fun observanceRes(o: Observance): Int = when (o) {
+    Observance.AIDS -> R.string.obs_aids
+    Observance.DISABILITY -> R.string.obs_disability
+    Observance.VOLUNTEER -> R.string.obs_volunteer
+    Observance.HUMAN_RIGHTS -> R.string.obs_human_rights
+    Observance.WATER -> R.string.obs_water
+    Observance.HEALTH -> R.string.obs_health
+    Observance.EARTH -> R.string.obs_earth
+    Observance.RED_CROSS -> R.string.obs_red_cross
+    Observance.NO_TOBACCO -> R.string.obs_no_tobacco
+    Observance.ENVIRONMENT -> R.string.obs_environment
+    Observance.BLOOD -> R.string.obs_blood
+    Observance.YOUTH -> R.string.obs_youth
+    Observance.LITERACY -> R.string.obs_literacy
+    Observance.PEACE -> R.string.obs_peace
+    Observance.ELDERLY -> R.string.obs_elderly
+    Observance.MENTAL -> R.string.obs_mental
+    Observance.FOOD -> R.string.obs_food
+    Observance.MEN -> R.string.obs_men
+    Observance.VIOLENCE_WOMEN -> R.string.obs_violence_women
+}
+
+/** Một mục trong danh sách ngày lễ: ngày lễ chính thức hoặc ngày quốc tế. */
+internal data class DayEntry(val date: LocalDate, val nameRes: Int, val dayOff: Boolean, val international: Boolean)
+
+internal fun dayEntries(date: LocalDate): List<DayEntry> {
+    val lunar = VietCalendar.lunarOf(date)
+    return VietCalendar.holidays(date, lunar).map { DayEntry(date, holidayRes(it), it.dayOff, false) } +
+        VietCalendar.observances(date).map { DayEntry(date, observanceRes(it), false, true) }
+}
+
+internal fun monthEntries(month: YearMonth): List<DayEntry> =
+    (1..month.lengthOfMonth()).flatMap { dayEntries(month.atDay(it)) }
+
+@Composable
+private fun EntryRow(e: DayEntry) {
+    val lunar = remember(e.date) { VietCalendar.lunarOf(e.date) }
+    val scheme = MaterialTheme.colorScheme
+    val chipBg = if (e.dayOff) scheme.errorContainer else if (e.international) Color(0xFFE3F3E6) else scheme.primaryContainer
+    val chipFg = if (e.dayOff) scheme.error else if (e.international) Color(0xFF2E7D32) else scheme.primary
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Surface(color = chipBg, shape = RoundedCornerShape(10.dp)) {
+            Text(
+                "%02d/%02d".format(e.date.dayOfMonth, e.date.monthValue),
+                Modifier.padding(horizontal = 8.dp, vertical = 6.dp), fontWeight = FontWeight.Bold, softWrap = false, color = chipFg
+            )
+        }
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(e.nameRes), fontWeight = FontWeight.Bold, color = scheme.onSurface)
+            Text(
+                stringResource(R.string.cal_lunar_short, lunar.day, lunar.month) +
+                    if (e.international) " · " + stringResource(R.string.cal_events_intl) else "",
+                style = MaterialTheme.typography.bodySmall, color = AppColors.LunarText
+            )
+        }
+        if (e.dayOff) Text(stringResource(R.string.leave_tag), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge, color = scheme.error)
+    }
+}
+
 @Composable
 private fun MonthEvents(month: YearMonth) {
-    val events = remember(month) { VietCalendar.monthEvents(month) }
+    val events = remember(month) { monthEntries(month) }
     Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.cal_events_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             if (events.isEmpty()) Text(stringResource(R.string.cal_no_events), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            events.forEach { (date, holiday) ->
-                val lunar = VietCalendar.lunarOf(date)
-                val off = holiday.dayOff
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Surface(
-                        color = if (off) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer,
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text(
-                            "%02d/%02d".format(date.dayOfMonth, date.monthValue),
-                            Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-                            fontWeight = FontWeight.Bold, softWrap = false,
-                            color = if (off) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(holidayRes(holiday)), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                        Text(
-                            stringResource(R.string.cal_lunar_short, lunar.day, lunar.month),
-                            style = MaterialTheme.typography.bodySmall, color = AppColors.LunarText
-                        )
-                    }
-                    if (off) Text(
-                        stringResource(R.string.leave_tag), fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.error
+            events.forEach { EntryRow(it) }
+            LeaveRanges(month, MaterialTheme.colorScheme.error)
+            if (OfficialLeave.inMonth(month).isNotEmpty() || events.any { it.dayOff })
+                Text(stringResource(R.string.leave_source), style = MaterialTheme.typography.bodySmall, color = AppColors.LunarText)
+        }
+    }
+}
+
+/** Danh sách ngày lễ cả năm của năm đang xem, thu gọn mặc định. */
+@Composable
+private fun YearEvents(year: Int) {
+    var open by remember { mutableStateOf(false) }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.cal_year_events_title, year), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            if (open) {
+                val months = remember(year) { (1..12).map { YearMonth.of(year, it) to monthEntries(YearMonth.of(year, it)) } }
+                months.filter { it.second.isNotEmpty() }.forEach { (m, list) ->
+                    Text(
+                        stringResource(R.string.dash_holidays_month, m.monthValue, m.year),
+                        style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp)
                     )
+                    list.forEach { EntryRow(it) }
                 }
             }
-            LeaveRanges(month, MaterialTheme.colorScheme.error)
-            if (OfficialLeave.inMonth(month).isNotEmpty() || events.any { it.second.dayOff })
-                Text(stringResource(R.string.leave_source), style = MaterialTheme.typography.bodySmall, color = AppColors.LunarText)
+            TextButton(onClick = { open = !open }) {
+                Text(stringResource(if (open) R.string.cal_year_events_hide else R.string.cal_year_events_show), fontWeight = FontWeight.Bold)
+            }
         }
     }
 }
@@ -650,15 +707,40 @@ private fun DaySheetCard(date: LocalDate, today: LocalDate) {
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text(
-                    stringResource(R.string.sheet_month_year, date.monthValue, date.year, monthEn),
-                    fontWeight = FontWeight.Bold, color = dayColor, textAlign = TextAlign.Center
-                )
-                Text("${date.dayOfMonth}", fontSize = 96.sp, lineHeight = 100.sp, fontWeight = FontWeight.Bold, color = dayColor, softWrap = false)
+                // Ảnh nền phong cảnh tự vẽ theo mùa của tháng, số ngày nằm trên nền trắng để luôn dễ đọc.
+                Box(Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
+                    SheetScene(date.monthValue, Modifier.fillMaxSize())
+                    Surface(
+                        color = Color.White.copy(alpha = 0.88f), shape = RoundedCornerShape(50),
+                        modifier = Modifier.align(Alignment.TopCenter).padding(top = 10.dp)
+                    ) {
+                        Text(
+                            stringResource(R.string.sheet_month_year, date.monthValue, date.year, monthEn),
+                            Modifier.padding(horizontal = 14.dp, vertical = 5.dp), fontWeight = FontWeight.Bold, color = dayColor,
+                            textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                    Surface(
+                        color = Color.White.copy(alpha = 0.9f), shape = RoundedCornerShape(28.dp),
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp)
+                    ) {
+                        Text(
+                            "${date.dayOfMonth}", Modifier.padding(horizontal = 26.dp), fontSize = 84.sp, lineHeight = 96.sp,
+                            fontWeight = FontWeight.Bold, color = dayColor, softWrap = false
+                        )
+                    }
+                }
                 Text(
                     weekdayVi.uppercase(Locale.getDefault()) + " - " + weekdayEn.uppercase(Locale.ENGLISH),
                     fontWeight = FontWeight.Bold, letterSpacing = 1.sp, textAlign = TextAlign.Center, color = ink
                 )
+                dayEntries(date).forEach {
+                    Text(
+                        "★ " + stringResource(it.nameRes) + if (it.dayOff) " · " + stringResource(R.string.leave_tag) else "",
+                        fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                        color = if (it.international) Color(0xFF2E7D32) else Color(0xFFD32F2F)
+                    )
+                }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.cal_year_line, LunarCalendar.yearName(lunar.year)), fontWeight = FontWeight.SemiBold)

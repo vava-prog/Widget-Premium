@@ -334,4 +334,27 @@
     <string name="cal_lunar_short">Lunar %1$d/%2$d</string>
     <string name="sheet_element_truc_star">Element %1$s · Duty %2$s · Star %3$s</string>
     <string name="sheet_directions">Joy god: %1$s\nWealth god: %2$s</string>
+    <string name="obs_aids">World AIDS Day</string>
+    <string name="obs_disability">International Day of Persons with Disabilities</string>
+    <string name="obs_volunteer">International Volunteer Day</string>
+    <string name="obs_human_rights">Human Rights Day</string>
+    <string name="obs_water">World Water Day</string>
+    <string name="obs_health">World Health Day</string>
+    <string name="obs_earth">Earth Day</string>
+    <string name="obs_red_cross">World Red Cross Day</string>
+    <string name="obs_no_tobacco">World No Tobacco Day</string>
+    <string name="obs_environment">World Environment Day</string>
+    <string name="obs_blood">World Blood Donor Day</string>
+    <string name="obs_youth">International Youth Day</string>
+    <string name="obs_literacy">International Literacy Day</string>
+    <string name="obs_peace">International Day of Peace</string>
+    <string name="obs_elderly">International Day of Older Persons</string>
+    <string name="obs_mental">World Mental Health Day</string>
+    <string name="obs_food">World Food Day</string>
+    <string name="obs_men">International Men\'s Day</string>
+    <string name="obs_violence_women">Elimination of Violence against Women Day</string>
+    <string name="cal_year_events_title">Holidays in %1$d</string>
+    <string name="cal_year_events_show">Show the whole year</string>
+    <string name="cal_year_events_hide">Collapse</string>
+    <string name="cal_events_intl">International day</string>
 </resources>

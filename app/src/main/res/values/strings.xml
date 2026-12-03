@@ -334,4 +334,27 @@
     <string name="cal_lunar_short">Âm lịch %1$d/%2$d</string>
     <string name="sheet_element_truc_star">Hành %1$s · Trực %2$s · Sao %3$s</string>
     <string name="sheet_directions">Hỷ thần: %1$s\nTài thần: %2$s</string>
+    <string name="obs_aids">Thế giới phòng chống AIDS</string>
+    <string name="obs_disability">Quốc tế người khuyết tật</string>
+    <string name="obs_volunteer">Quốc tế tình nguyện viên</string>
+    <string name="obs_human_rights">Quốc tế nhân quyền</string>
+    <string name="obs_water">Nước thế giới</string>
+    <string name="obs_health">Sức khỏe thế giới</string>
+    <string name="obs_earth">Trái Đất</string>
+    <string name="obs_red_cross">Chữ thập đỏ quốc tế</string>
+    <string name="obs_no_tobacco">Thế giới không thuốc lá</string>
+    <string name="obs_environment">Môi trường thế giới</string>
+    <string name="obs_blood">Người hiến máu thế giới</string>
+    <string name="obs_youth">Quốc tế thanh niên</string>
+    <string name="obs_literacy">Quốc tế xóa nạn mù chữ</string>
+    <string name="obs_peace">Quốc tế hòa bình</string>
+    <string name="obs_elderly">Quốc tế người cao tuổi</string>
+    <string name="obs_mental">Sức khỏe tâm thần thế giới</string>
+    <string name="obs_food">Lương thực thế giới</string>
+    <string name="obs_men">Quốc tế nam giới</string>
+    <string name="obs_violence_women">Xóa bỏ bạo lực với phụ nữ</string>
+    <string name="cal_year_events_title">Ngày lễ trong năm %1$d</string>
+    <string name="cal_year_events_show">Xem cả năm</string>
+    <string name="cal_year_events_hide">Thu gọn</string>
+    <string name="cal_events_intl">Ngày quốc tế</string>
 </resources>

@@ -15,6 +15,12 @@ enum class Holiday(val dayOff: Boolean = false) {
     TET(true), TET_2(true), TET_3(true), FIRST_FULL_MOON, HAN_THUC, HUNG_KINGS(true), BUDDHA, DOAN_NGO, VU_LAN, MID_AUTUMN, KITCHEN_GODS
 }
 
+/** Ngày quốc tế và ngày kỷ niệm của Liên Hợp Quốc, WHO: không phải ngày nghỉ, không tô đỏ ngày trong lịch. */
+enum class Observance {
+    AIDS, DISABILITY, VOLUNTEER, HUMAN_RIGHTS, WATER, HEALTH, EARTH, RED_CROSS, NO_TOBACCO, ENVIRONMENT,
+    BLOOD, YOUTH, LITERACY, PEACE, ELDERLY, MENTAL, FOOD, MEN, VIOLENCE_WOMEN
+}
+
 enum class LeaveKind { TET, NATIONAL_DAY }
 
 /** Đợt nghỉ liên tục đã được cơ quan nhà nước công bố (gồm cả ngày nghỉ hằng tuần liền kề). */
@@ -231,6 +237,18 @@ object VietCalendar {
         (21 to 6) to Holiday.PRESS, (28 to 6) to Holiday.FAMILY_VN, (27 to 7) to Holiday.WAR_MARTYRS,
         (13 to 10) to Holiday.ENTREPRENEURS, (22 to 12) to Holiday.ARMY
     )
+
+    private val OBSERVANCES = mapOf(
+        (1 to 12) to Observance.AIDS, (3 to 12) to Observance.DISABILITY, (5 to 12) to Observance.VOLUNTEER,
+        (10 to 12) to Observance.HUMAN_RIGHTS, (22 to 3) to Observance.WATER, (7 to 4) to Observance.HEALTH,
+        (22 to 4) to Observance.EARTH, (8 to 5) to Observance.RED_CROSS, (31 to 5) to Observance.NO_TOBACCO,
+        (5 to 6) to Observance.ENVIRONMENT, (14 to 6) to Observance.BLOOD, (12 to 8) to Observance.YOUTH,
+        (8 to 9) to Observance.LITERACY, (21 to 9) to Observance.PEACE, (1 to 10) to Observance.ELDERLY,
+        (10 to 10) to Observance.MENTAL, (16 to 10) to Observance.FOOD, (19 to 11) to Observance.MEN,
+        (25 to 11) to Observance.VIOLENCE_WOMEN
+    )
+
+    fun observances(date: LocalDate): List<Observance> = listOfNotNull(OBSERVANCES[date.dayOfMonth to date.monthValue])
 
     private val LUNAR = mapOf(
         (1 to 1) to Holiday.TET, (2 to 1) to Holiday.TET_2, (3 to 1) to Holiday.TET_3,

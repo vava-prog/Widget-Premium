@@ -113,6 +113,13 @@ class VietCalendarTest {
         assertEquals(up.map { it.first }, up.map { it.first }.sorted())
     }
 
+    @Test fun internationalObservancesAreSeparateFromHolidays() {
+        val d = LocalDate.of(2026, 12, 3)
+        assertEquals(listOf(Observance.DISABILITY), VietCalendar.observances(d))
+        assertTrue(VietCalendar.holidays(d, VietCalendar.lunarOf(d)).isEmpty())
+        assertTrue(VietCalendar.observances(LocalDate.of(2026, 11, 21)).isEmpty())
+    }
+
     @Test fun reminderRules() {
         assertTrue(ReminderRules.isValid(2000L, 1000L))
         assertFalse(ReminderRules.isValid(1000L, 1000L))
