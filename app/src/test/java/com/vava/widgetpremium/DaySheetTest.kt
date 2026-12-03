@@ -29,6 +29,20 @@ class DaySheetTest {
     }
 
     @Test
+    fun lunarMonthLengthAndHoursMatchPaperSheet3Dec() {
+        // Tờ lịch giấy 3/12/2026: 25 tháng 10 (Đ), ngày Tân Hợi, hoàng đạo Sửu Thìn Ngọ Mùi Tuất Hợi, Hành Kim, Sao Tỉnh, Trực Kiến.
+        val d = LocalDate.of(2026, 12, 3)
+        assertEquals(30, VietCalendar.lunarMonthDays(d))
+        assertEquals("Tân Hợi", VietCalendar.dayName(d))
+        assertEquals(listOf("Sửu", "Thìn", "Ngọ", "Mùi", "Tuất", "Hợi"), VietCalendar.goodHours(VietCalendar.dayChiIndex(d)).map { VietCalendar.CHI[it] })
+        assertEquals("Kim", VietCalendar.dayElement(d))
+        assertEquals("Tỉnh", VietCalendar.mansion(d).name)
+        assertEquals("Kiến", VietCalendar.TRUC[VietCalendar.trucIndex(d)])
+        assertEquals("Mậu Tý", VietCalendar.hourName(d, 0))
+        assertEquals(337, d.dayOfYear)
+    }
+
+    @Test
     fun weekAndDayOfYearMatchPaperSheet() {
         assertEquals(48, day.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR))
         assertEquals(329, day.dayOfYear)

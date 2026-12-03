@@ -300,7 +300,7 @@
     <string name="font_target">Apply text style to</string>
     <string name="font_target_all">All</string>
     <string name="sheet_month_year">%3$s %1$d, %2$d</string>
-    <string name="sheet_lunar_month">Lunar month %1$d</string>
+    <string name="sheet_lunar_month">Lunar month %1$d · %2$d days</string>
     <string name="sheet_hour_line">Hour %1$s</string>
     <string name="sheet_good_hours">Auspicious hours: %1$s</string>
     <string name="sheet_week_day">Week %1$d · Day %2$d of the year</string>
@@ -333,5 +333,5 @@
     <string name="sheet_term_next">Next: %1$s on %2$s (in %3$d days)</string>
     <string name="cal_lunar_short">Lunar %1$d/%2$d</string>
     <string name="sheet_element_truc_star">Element %1$s · Duty %2$s · Star %3$s</string>
-    <string name="sheet_directions">Joy god: %1$s · Wealth god: %2$s</string>
+    <string name="sheet_directions">Joy god: %1$s\nWealth god: %2$s</string>
 </resources>

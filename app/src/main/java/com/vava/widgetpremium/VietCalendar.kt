@@ -119,6 +119,12 @@ object VietCalendar {
     fun trucIndex(date: LocalDate): Int =
         ((dayChiIndex(date) - termMonthChi(solarTermIndex(date))) % 12 + 12) % 12
 
+    /** Số ngày của tháng âm lịch chứa ngày này: 30 (đủ) hoặc 29 (thiếu). */
+    fun lunarMonthDays(date: LocalDate): Int {
+        val first = date.minusDays((lunarOf(date).day - 1).toLong())
+        return if (lunarOf(first.plusDays(29)).day == 30) 30 else 29
+    }
+
     /** Can chi của tháng âm lịch (tháng 1 là Dần; can tháng tính theo can năm). Ví dụ tháng 10 năm Bính Ngọ là Kỷ Hợi. */
     fun lunarMonthName(lunar: LunarDate): String {
         val yearCan = (lunar.year + 6) % 10

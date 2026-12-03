@@ -300,7 +300,7 @@
     <string name="font_target">Áp dụng chữ cho</string>
     <string name="font_target_all">Tất cả</string>
     <string name="sheet_month_year">Tháng %1$d năm %2$d · %3$s</string>
-    <string name="sheet_lunar_month">Tháng %1$d (Âm lịch)</string>
+    <string name="sheet_lunar_month">Tháng %1$d · %2$d ngày</string>
     <string name="sheet_hour_line">Giờ %1$s</string>
     <string name="sheet_good_hours">Giờ hoàng đạo: %1$s</string>
     <string name="sheet_week_day">Tuần %1$d · Ngày thứ %2$d trong năm</string>
@@ -333,5 +333,5 @@
     <string name="sheet_term_next">Tiếp theo: %1$s, ngày %2$s (còn %3$d ngày)</string>
     <string name="cal_lunar_short">Âm lịch %1$d/%2$d</string>
     <string name="sheet_element_truc_star">Hành %1$s · Trực %2$s · Sao %3$s</string>
-    <string name="sheet_directions">Hỷ thần: %1$s · Tài thần: %2$s</string>
+    <string name="sheet_directions">Hỷ thần: %1$s\nTài thần: %2$s</string>
 </resources>

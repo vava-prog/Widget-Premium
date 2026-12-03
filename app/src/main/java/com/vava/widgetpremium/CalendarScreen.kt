@@ -659,22 +659,26 @@ private fun DaySheetCard(date: LocalDate, today: LocalDate) {
                     weekdayVi.uppercase(Locale.getDefault()) + " - " + weekdayEn.uppercase(Locale.ENGLISH),
                     fontWeight = FontWeight.Bold, letterSpacing = 1.sp, textAlign = TextAlign.Center, color = ink
                 )
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(
-                        Modifier.size(64.dp).border(BorderStroke(2.dp, Color(0xFFD32F2F)), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("${lunar.day}", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color(0xFFD32F2F), softWrap = false)
-                    }
-                    Column(Modifier.weight(1f, fill = false)) {
-                        Text(
-                            stringResource(R.string.sheet_lunar_month, lunar.month) +
-                                if (lunar.isLeap) " " + stringResource(R.string.cal_leap_suffix) else "",
-                            fontWeight = FontWeight.Bold, color = Color(0xFFD32F2F)
-                        )
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.cal_year_line, LunarCalendar.yearName(lunar.year)), fontWeight = FontWeight.SemiBold)
                         Text(stringResource(R.string.cal_month_line, VietCalendar.lunarMonthName(lunar)), fontWeight = FontWeight.SemiBold)
                         Text(stringResource(R.string.cal_day_name, VietCalendar.dayName(date)), fontWeight = FontWeight.SemiBold)
+                    }
+                    // Ngày âm lớn ở giữa, dưới là tháng âm kèm số ngày của tháng (đủ 30, thiếu 29) như tờ lịch giấy.
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(
+                            Modifier.size(64.dp).border(BorderStroke(2.dp, Color(0xFFD32F2F)), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("${lunar.day}", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color(0xFFD32F2F), softWrap = false)
+                        }
+                        Text(
+                            stringResource(R.string.sheet_lunar_month, lunar.month, VietCalendar.lunarMonthDays(date)) +
+                                if (lunar.isLeap) stringResource(R.string.cal_leap_suffix) else "",
+                            fontWeight = FontWeight.Bold, color = Color(0xFFD32F2F), textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                 }
                 Text(stringResource(R.string.sheet_hour_line, VietCalendar.hourName(date, hourChi)), color = AppColors.LunarText, textAlign = TextAlign.Center)
@@ -710,6 +714,27 @@ private fun DaySheetCard(date: LocalDate, today: LocalDate) {
                     stringResource(R.string.sheet_week_day, week, date.dayOfYear),
                     style = MaterialTheme.typography.bodySmall, color = AppColors.LunarText, textAlign = TextAlign.Center
                 )
+                // Dải 7 ngày của tuần như hàng ngày cuối tờ lịch giấy; ngày đang xem được tô đậm.
+                val monday = date.minusDays((date.dayOfWeek.value - 1).toLong())
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    listOf(
+                        R.string.cal_week_mon, R.string.cal_week_tue, R.string.cal_week_wed, R.string.cal_week_thu,
+                        R.string.cal_week_fri, R.string.cal_week_sat, R.string.cal_week_sun
+                    ).forEachIndexed { i, label ->
+                        val d = monday.plusDays(i.toLong())
+                        val on = d == date
+                        Column(
+                            Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(if (on) dayColor else Color(0xFFF3EBDA)).padding(vertical = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(stringResource(label), fontSize = 11.sp, maxLines = 1, softWrap = false, color = if (on) Color.White else AppColors.LunarText)
+                            Text(
+                                "%02d".format(d.dayOfMonth), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+                                color = if (on) Color.White else if (i == 6) Color(0xFFD32F2F) else ink
+                            )
+                        }
+                    }
+                }
             }
         }
         // Các tờ lịch phía sau, lộ mép dưới.
