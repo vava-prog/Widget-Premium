@@ -171,8 +171,6 @@
     <string name="dir_sw">Southwest</string>
     <string name="dir_w">West</string>
     <string name="dir_nw">Northwest</string>
-    <string name="cal_directions">Travel directions: Hỷ thần (joy) %1$s · Tài thần (wealth) %2$s</string>
-    <string name="cal_mansion">28 mansions: %1$s (%2$s · %3$s)</string>
     <string name="cal_luc_dieu">Six stars (Lục diệu): %1$s</string>
     <string name="cal_clash">Clashing zodiac: %1$s (people born in a year with this branch)</string>
     <string name="style_corner">Widget corner radius: %1$d dp</string>
@@ -305,7 +303,6 @@
     <string name="sheet_lunar_month">Lunar month %1$d</string>
     <string name="sheet_hour_line">Hour %1$s</string>
     <string name="sheet_good_hours">Auspicious hours: %1$s</string>
-    <string name="sheet_element_truc">Element: %1$s · Day officer: %2$s</string>
     <string name="sheet_week_day">Week %1$d · Day %2$d of the year</string>
     <string name="holiday_press">Vietnam Revolutionary Press Day</string>
     <string name="holiday_family_vn">Vietnamese Family Day</string>
@@ -335,4 +332,6 @@
     <string name="sheet_term_current">Now: %1$s (since %2$s)</string>
     <string name="sheet_term_next">Next: %1$s on %2$s (in %3$d days)</string>
     <string name="cal_lunar_short">Lunar %1$d/%2$d</string>
+    <string name="sheet_element_truc_star">Element %1$s · Duty %2$s · Star %3$s</string>
+    <string name="sheet_directions">Joy god: %1$s · Wealth god: %2$s</string>
 </resources>

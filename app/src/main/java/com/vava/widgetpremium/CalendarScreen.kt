@@ -353,15 +353,6 @@ private fun DayDetail(date: LocalDate, today: LocalDate) {
             if (termStart != null) Text(stringResource(R.string.cal_term_today, VietCalendar.TERMS[termStart]))
             Text(stringResource(R.string.cal_clash, VietCalendar.CHI[VietCalendar.clashChi(date)]))
             Text(stringResource(R.string.cal_luc_dieu, VietCalendar.LUC_DIEU[VietCalendar.lucDieuIndex(lunar)]))
-            val mansion = remember(date) { VietCalendar.mansion(date) }
-            Text(stringResource(R.string.cal_mansion, mansion.name, mansion.element, mansion.animal))
-            Text(
-                stringResource(
-                    R.string.cal_directions,
-                    stringResource(directionRes(VietCalendar.hyThan(date))),
-                    stringResource(directionRes(VietCalendar.taiThan(date)))
-                )
-            )
             if (VietCalendar.isNguyetKy(lunar)) Text(stringResource(R.string.cal_nguyet_ky), color = MaterialTheme.colorScheme.error)
             if (VietCalendar.isTamNuong(lunar)) Text(stringResource(R.string.cal_tam_nuong), color = MaterialTheme.colorScheme.error)
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -628,59 +619,104 @@ private fun DaySheetCard(date: LocalDate, today: LocalDate) {
     val week = date.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR)
     val current = remember(date) { VietCalendar.currentTermStart(date) }
     val next = remember(date) { VietCalendar.nextTerm(date) }
+    val mansion = remember(date) { VietCalendar.mansion(date) }
     fun short(d: LocalDate) = "${d.dayOfMonth}/${d.monthValue}"
-    val accent = MaterialTheme.colorScheme.primary
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("${date.dayOfMonth}", fontSize = 72.sp, fontWeight = FontWeight.Bold, color = accent, softWrap = false)
-                Column(Modifier.padding(start = 14.dp)) {
-                    Text(weekdayVi, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    Text(weekdayEn, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(
-                        stringResource(R.string.sheet_month_year, date.monthValue, date.year, monthEn),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+    // Quy ước màu: Chủ Nhật xanh dương, các ngày còn lại đỏ.
+    val dayColor = if (date.dayOfWeek == java.time.DayOfWeek.SUNDAY) Color(0xFF2F5FD0) else Color(0xFFD32F2F)
+    val paper = Color(0xFFFFFBF2)
+    val ink = Color(0xFF2B2118)
+    val perforation = Color(0xFFB9AC96)
+    Column(Modifier.fillMaxWidth()) {
+        Card(
+            Modifier.fillMaxWidth(),
+            colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = paper, contentColor = ink),
+            elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 4.dp)
+        ) {
+            // Mép xé: hai lỗ đóng gáy và đường đục lỗ như tờ lịch bóc thật.
+            androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(26.dp)) {
+                val r = 5.dp.toPx()
+                listOf(0.18f, 0.82f).forEach { fx ->
+                    val c = androidx.compose.ui.geometry.Offset(size.width * fx, size.height * 0.45f)
+                    drawCircle(Color(0xFFE6DCC8), r, c)
+                    drawCircle(perforation, r, c, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
                 }
+                drawLine(
+                    perforation, androidx.compose.ui.geometry.Offset(0f, size.height - 1.dp.toPx()),
+                    androidx.compose.ui.geometry.Offset(size.width, size.height - 1.dp.toPx()), strokeWidth = 1.5.dp.toPx(),
+                    pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10.dp.toPx(), 6.dp.toPx()))
+                )
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("${lunar.day}", fontSize = 40.sp, fontWeight = FontWeight.Bold, softWrap = false)
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 Text(
-                    stringResource(R.string.sheet_lunar_month, lunar.month) +
-                        if (lunar.isLeap) " " + stringResource(R.string.cal_leap_suffix) else "",
-                    Modifier.padding(start = 10.dp), fontWeight = FontWeight.SemiBold, color = accent
+                    stringResource(R.string.sheet_month_year, date.monthValue, date.year, monthEn),
+                    fontWeight = FontWeight.Bold, color = dayColor, textAlign = TextAlign.Center
                 )
-            }
-            Text(stringResource(R.string.cal_year_line, LunarCalendar.yearName(lunar.year)))
-            Text(stringResource(R.string.cal_month_line, VietCalendar.lunarMonthName(lunar)))
-            Text(stringResource(R.string.cal_day_name, VietCalendar.dayName(date)))
-            Text(stringResource(R.string.sheet_hour_line, VietCalendar.hourName(date, hourChi)))
-            Text(stringResource(R.string.sheet_good_hours, goodNames), fontWeight = FontWeight.SemiBold)
-            Text(
-                stringResource(
-                    R.string.sheet_element_truc, VietCalendar.dayElement(date),
-                    VietCalendar.TRUC[VietCalendar.trucIndex(date)]
+                Text("${date.dayOfMonth}", fontSize = 96.sp, lineHeight = 100.sp, fontWeight = FontWeight.Bold, color = dayColor, softWrap = false)
+                Text(
+                    weekdayVi.uppercase(Locale.getDefault()) + " - " + weekdayEn.uppercase(Locale.ENGLISH),
+                    fontWeight = FontWeight.Bold, letterSpacing = 1.sp, textAlign = TextAlign.Center, color = ink
                 )
-            )
-            if (current != null && next != null) {
-                val daysLeft = java.time.temporal.ChronoUnit.DAYS.between(date, next.second).toInt()
-                Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(stringResource(R.string.sheet_term_label), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = accent)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(
+                        Modifier.size(64.dp).border(BorderStroke(2.dp, Color(0xFFD32F2F)), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("${lunar.day}", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color(0xFFD32F2F), softWrap = false)
+                    }
+                    Column(Modifier.weight(1f, fill = false)) {
                         Text(
-                            stringResource(R.string.sheet_term_current, VietCalendar.TERMS[current.first], short(current.second)),
-                            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface
+                            stringResource(R.string.sheet_lunar_month, lunar.month) +
+                                if (lunar.isLeap) " " + stringResource(R.string.cal_leap_suffix) else "",
+                            fontWeight = FontWeight.Bold, color = Color(0xFFD32F2F)
                         )
-                        Text(
-                            stringResource(R.string.sheet_term_next, VietCalendar.TERMS[next.first], short(next.second), daysLeft),
-                            fontWeight = FontWeight.SemiBold, color = AppColors.LunarText
-                        )
+                        Text(stringResource(R.string.cal_year_line, LunarCalendar.yearName(lunar.year)), fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.cal_month_line, VietCalendar.lunarMonthName(lunar)), fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.cal_day_name, VietCalendar.dayName(date)), fontWeight = FontWeight.SemiBold)
                     }
                 }
+                Text(stringResource(R.string.sheet_hour_line, VietCalendar.hourName(date, hourChi)), color = AppColors.LunarText, textAlign = TextAlign.Center)
+                Text(stringResource(R.string.sheet_good_hours, goodNames), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text(
+                    stringResource(R.string.sheet_element_truc_star, VietCalendar.dayElement(date), VietCalendar.TRUC[VietCalendar.trucIndex(date)], mansion.name),
+                    fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center
+                )
+                Text(
+                    stringResource(
+                        R.string.sheet_directions,
+                        stringResource(directionRes(VietCalendar.hyThan(date))), stringResource(directionRes(VietCalendar.taiThan(date)))
+                    ),
+                    fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center
+                )
+                if (current != null && next != null) {
+                    val daysLeft = java.time.temporal.ChronoUnit.DAYS.between(date, next.second).toInt()
+                    Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(stringResource(R.string.sheet_term_label), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            Text(
+                                stringResource(R.string.sheet_term_current, VietCalendar.TERMS[current.first], short(current.second)),
+                                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                stringResource(R.string.sheet_term_next, VietCalendar.TERMS[next.first], short(next.second), daysLeft),
+                                fontWeight = FontWeight.SemiBold, color = AppColors.LunarText
+                            )
+                        }
+                    }
+                }
+                Text(
+                    stringResource(R.string.sheet_week_day, week, date.dayOfYear),
+                    style = MaterialTheme.typography.bodySmall, color = AppColors.LunarText, textAlign = TextAlign.Center
+                )
             }
-            Text(
-                stringResource(R.string.sheet_week_day, week, date.dayOfYear),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+        }
+        // Các tờ lịch phía sau, lộ mép dưới.
+        listOf(0.95f to Color(0xFFEFE5D0), 0.90f to Color(0xFFE3D7BD)).forEach { (w, c) ->
+            Box(
+                Modifier.fillMaxWidth(w).height(5.dp).align(Alignment.CenterHorizontally)
+                    .clip(RoundedCornerShape(bottomStart = 6.dp, bottomEnd = 6.dp)).background(c)
             )
         }
     }
