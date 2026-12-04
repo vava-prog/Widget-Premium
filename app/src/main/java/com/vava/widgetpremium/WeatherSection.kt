@@ -163,16 +163,6 @@ fun WeatherSection() {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                if (w.days.isNotEmpty()) {
-                    Text(stringResource(R.string.weather_forecast_title), style = MaterialTheme.typography.titleSmall)
-                    w.days.forEach { d ->
-                        Text(
-                            Formats.shortDate(d.date) + "   " + Condition.fromWmo(d.code).emoji + "   " +
-                                d.minC.roundToInt() + "° / " + d.maxC.roundToInt() + "°",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
-                }
             }
             Button(onClick = { refreshWeather() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.btn_refresh))

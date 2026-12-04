@@ -30,7 +30,6 @@
     <string name="weather_updated_fmt">updated %1$s</string>
     <string name="weather_pick_city">Tap to choose a weather city</string>
     <string name="weather_widget_fmt">%1$s %2$s°C · %3$s · %4$s</string>
-    <string name="weather_forecast_title">7-day forecast</string>
     <string name="location_use">Use my device location</string>
     <string name="location_default_name">My location</string>
     <string name="location_denied">Location permission not granted. You can still search and pick a city manually.</string>
