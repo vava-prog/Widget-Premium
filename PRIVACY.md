@@ -9,6 +9,7 @@
   Khi lấy dự báo, tọa độ của thành phố đã chọn được gửi tới `api.open-meteo.com`. Cả hai qua HTTPS.
   Open-Meteo có thể ghi nhận địa chỉ IP của bạn theo chính sách của họ.
   Giờ trăng mọc/lặn được lấy mỗi ngày một lần từ `api.met.no` (MET Na Uy) bằng tọa độ thành phố làm tròn 4 chữ số thập phân; MET có thể ghi nhận địa chỉ IP theo chính sách của họ. Ứng dụng không gửi gì khác.
+  Khi ứng dụng dừng đột ngột, báo cáo lỗi (kiểu máy, bản Android, dấu vết lỗi) chỉ được lưu trong bộ nhớ riêng của app; lần mở sau bạn tự chọn sao chép/chia sẻ hoặc xóa, ứng dụng không tự gửi đi.
 - Vị trí là tùy chọn. Mặc định bạn tự chọn thành phố. Chỉ khi bạn bấm "Dùng vị trí của máy", ứng dụng xin quyền vị trí gần đúng (`ACCESS_COARSE_LOCATION`), lấy vị trí một lần, làm tròn khoảng 1 km rồi dùng làm tọa độ dự báo (gửi tới Open-Meteo như tọa độ thành phố). Không theo dõi vị trí, không lấy vị trí nền, không dùng GPS chính xác. Tên nơi được dịch bằng bộ dịch tọa độ của hệ thống nếu máy có. Từ chối quyền thì mọi thứ vẫn dùng được.
 - Quyền `INTERNET` chỉ phục vụ việc trên.
 

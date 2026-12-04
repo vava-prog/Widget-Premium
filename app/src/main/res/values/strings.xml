@@ -357,4 +357,10 @@
     <string name="cal_year_events_show">Xem cả năm</string>
     <string name="cal_year_events_hide">Thu gọn</string>
     <string name="cal_events_intl">Ngày quốc tế</string>
+    <string name="crash_title">Lần trước ứng dụng bị dừng đột ngột</string>
+    <string name="crash_hint">Báo cáo lỗi chỉ lưu trong máy, không tự gửi đi. Bạn có thể sao chép hoặc chia sẻ để gửi cho người phát triển.</string>
+    <string name="crash_copy">Sao chép báo cáo</string>
+    <string name="crash_share">Chia sẻ báo cáo</string>
+    <string name="crash_continue">Xóa báo cáo và mở app</string>
+    <string name="crash_copied">Đã sao chép</string>
 </resources>

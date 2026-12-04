@@ -3,6 +3,7 @@ package com.vava.widgetpremium
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
 import android.os.Build
@@ -67,6 +68,15 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Lần trước app dừng đột ngột: hiện báo cáo lỗi (lưu trong máy) trước khi vào giao diện chính.
+        CrashReporter.pending(this)?.let { report ->
+            CrashReporter.showReport(this, report) {
+                CrashReporter.clear(this)
+                startActivity(Intent(this, MainActivity::class.java))
+                finish()
+            }
+            return
+        }
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
