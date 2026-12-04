@@ -710,7 +710,7 @@ private fun DaySheetCard(date: LocalDate, today: LocalDate) {
             ) {
                 // Ảnh nền phong cảnh tự vẽ theo mùa của tháng, số ngày nằm trên nền trắng để luôn dễ đọc.
                 Box(Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
-                    SheetScene(date.monthValue, Modifier.fillMaxSize())
+                    SheetBackground(date.monthValue, Modifier.fillMaxSize())
                     Surface(
                         color = Color.White.copy(alpha = 0.88f), shape = RoundedCornerShape(50),
                         modifier = Modifier.align(Alignment.TopCenter).padding(top = 10.dp)

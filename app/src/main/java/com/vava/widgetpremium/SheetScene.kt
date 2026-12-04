@@ -1,6 +1,11 @@
 package com.vava.widgetpremium
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.remember
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -27,6 +32,19 @@ internal val SCENE_PALETTES = listOf(
     ScenePalette(0xFFB0BEC5, 0xFFECEFF1, 0xFFA7B48F, 0xFF8A9A6F, 0xFFFFFFFF, 0xFFFFF3C0),
     ScenePalette(0xFF90CAF9, 0xFFE3F2FD, 0xFF81C784, 0xFF4CAF50, 0xFFEF5350, 0xFFFFF59D)
 )
+
+/**
+ * Ảnh nền của tháng: nếu có tệp `res/drawable-nodpi/sheet_photo_MM.jpg` (MM là 01 đến 12) thì dùng ảnh thật,
+ * ngược lại dùng phong cảnh tự vẽ bên dưới. Nguồn và giấy phép từng ảnh ghi trong docs/PHOTO_CREDITS.md.
+ */
+@Composable
+internal fun SheetBackground(month: Int, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    @Suppress("DiscouragedApi")
+    val id = remember(month) { context.resources.getIdentifier("sheet_photo_%02d".format(month), "drawable", context.packageName) }
+    if (id != 0) Image(painterResource(id), null, modifier, contentScale = ContentScale.Crop)
+    else SheetScene(month, modifier)
+}
 
 /** Phong cảnh vẽ bằng Canvas: trời chuyển màu, mặt trời, mây, hai lớp đồi và hoa rải đều theo tháng. */
 @Composable
