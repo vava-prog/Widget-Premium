@@ -160,7 +160,7 @@ fun Dashboard() {
                         hours.forEachIndexed { i, h ->
                             val selected = i == 0
                             Column(
-                                Modifier.widthIn(min = 62.dp).clip(RoundedCornerShape(18.dp))
+                                Modifier.width(64.dp).clip(RoundedCornerShape(18.dp))
                                     .background(if (selected) AppColors.Blue else AppColors.Tile).padding(horizontal = 6.dp, vertical = 10.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
@@ -170,7 +170,7 @@ fun Dashboard() {
                                     if (selected) stringResource(R.string.dash_now) else h.time.substring(11, 13) + ":00",
                                     style = MaterialTheme.typography.labelSmall, color = sub
                                 )
-                                Text(Condition.fromWmo(h.code).emoji(Astro.isDayAt(h.time, w!!.days)), fontSize = 24.sp)
+                                WeatherIcon(Condition.fromWmo(h.code), Astro.isDayAt(h.time, w!!.days), 32.dp, onDark = selected)
                                 Text(Math.round(h.tempC).toString() + "°", fontWeight = FontWeight.Bold, color = fg)
                                 Text(
                                     h.rainPercent?.let { "$it%" } ?: (h.windKmh?.let { Math.round(it).toString() + " km/h" } ?: "–"),
@@ -195,30 +195,30 @@ fun Dashboard() {
                     w.days.forEachIndexed { i, d ->
                         val date = runCatching { java.time.LocalDate.parse(d.date) }.getOrNull()
                         val dayName = if (i == 0) stringResource(R.string.dash_day_today)
-                        else date?.dayOfWeek?.getDisplayName(TextStyle.FULL, Locale.getDefault())
+                        else date?.dayOfWeek?.getDisplayName(TextStyle.SHORT, Locale.getDefault())
                             ?.replaceFirstChar { it.titlecase(Locale.getDefault()) } ?: d.date
                         val start = ((d.minC - lo) / span).toFloat().coerceIn(0f, 1f)
                         val width = ((d.maxC - d.minC) / span).toFloat().coerceIn(0.04f, 1f - start)
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Column(Modifier.weight(1.3f)) {
+                            Column(Modifier.width(if (bigText) 84.dp else 72.dp)) {
                                 Text(dayName, fontWeight = FontWeight.Bold, color = AppColors.Ink, maxLines = 1)
-                                Text(Formats.shortDate(d.date), style = MaterialTheme.typography.bodySmall, color = AppColors.Muted)
+                                Text(Formats.shortDate(d.date), style = MaterialTheme.typography.bodySmall, color = AppColors.Muted, maxLines = 1)
                             }
-                            Text(Condition.fromWmo(d.code).emoji(true), fontSize = 22.sp)
+                            WeatherIcon(Condition.fromWmo(d.code), true, 32.dp)
                             Text(
-                                d.rainPercent?.let { "$it%" } ?: "–", Modifier.widthIn(min = 40.dp),
+                                d.rainPercent?.let { "$it%" } ?: "–", Modifier.width(44.dp),
                                 fontWeight = FontWeight.Bold, color = AppColors.Blue, textAlign = TextAlign.End, maxLines = 1
                             )
-                            Text(Math.round(d.minC).toString() + "°", Modifier.widthIn(min = 30.dp), color = AppColors.Muted, textAlign = TextAlign.End, maxLines = 1)
+                            Text(Math.round(d.minC).toString() + "°", Modifier.width(34.dp), color = AppColors.Muted, textAlign = TextAlign.End, maxLines = 1)
                             if (!bigText) {
-                            Row(Modifier.weight(1.6f).height(8.dp).clip(RoundedCornerShape(4.dp)).background(AppColors.Tile)) {
-                                if (start > 0f) androidx.compose.foundation.layout.Spacer(Modifier.weight(start))
-                                androidx.compose.foundation.layout.Box(Modifier.weight(width).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(AppColors.Blue))
-                                val rest = 1f - start - width
-                                if (rest > 0.001f) androidx.compose.foundation.layout.Spacer(Modifier.weight(rest))
-                            }
-                            }
-                            Text(Math.round(d.maxC).toString() + "°", Modifier.widthIn(min = 30.dp), fontWeight = FontWeight.Bold, color = AppColors.Ink, textAlign = TextAlign.End, maxLines = 1)
+                                Row(Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(4.dp)).background(AppColors.Tile)) {
+                                    if (start > 0f) androidx.compose.foundation.layout.Spacer(Modifier.weight(start))
+                                    androidx.compose.foundation.layout.Box(Modifier.weight(width).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(AppColors.Blue))
+                                    val rest = 1f - start - width
+                                    if (rest > 0.001f) androidx.compose.foundation.layout.Spacer(Modifier.weight(rest))
+                                }
+                            } else androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                            Text(Math.round(d.maxC).toString() + "°", Modifier.width(34.dp), fontWeight = FontWeight.Bold, color = AppColors.Ink, textAlign = TextAlign.End, maxLines = 1)
                         }
                     }
                 }
