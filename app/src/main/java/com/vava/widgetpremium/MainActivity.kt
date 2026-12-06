@@ -315,7 +315,7 @@ private fun NotesCard() {
     )
     SoftCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.notes_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.explain_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             notes.forEach { Text("• " + stringResource(it), style = MaterialTheme.typography.bodySmall, color = AppColors.Muted) }
         }
     }
