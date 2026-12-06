@@ -289,7 +289,6 @@ fun Dashboard() {
                     R.drawable.ic_moon, Color(0xFF7B6FD6), stringResource(R.string.dash_moon),
                     moon.emoji + " " + stringResource(moonNameRes(moon)), Modifier.fillMaxWidth()
                 )
-                Text(stringResource(R.string.dash_moon_note), style = MaterialTheme.typography.bodySmall, color = AppColors.Muted)
             }
         }
     }

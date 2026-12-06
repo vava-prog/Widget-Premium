@@ -362,4 +362,5 @@
     <string name="crash_share">Share report</string>
     <string name="crash_continue">Clear report and open the app</string>
     <string name="crash_copied">Copied</string>
+    <string name="notes_title">Explanations and notes</string>
 </resources>

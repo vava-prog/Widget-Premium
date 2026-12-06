@@ -299,7 +299,24 @@ private fun SettingsSheet(textPercent: Int, onTextPercent: (Int) -> Unit, onDism
             steps.forEachIndexed { index, res ->
                 Text("${index + 1}. " + stringResource(res), style = MaterialTheme.typography.bodyMedium)
             }
+            NotesCard()
             AboutCard()
+        }
+    }
+}
+
+/** Các chú thích giải thích được gom về đây để màn hình chính gọn hơn. */
+@Composable
+private fun NotesCard() {
+    val notes = listOf(
+        R.string.weather_privacy, R.string.weather_attribution, R.string.dash_moon_note,
+        R.string.style_hint, R.string.style_glass_hint, R.string.style_weather_hint,
+        R.string.style_seconds_hint, R.string.disp_motion_hint
+    )
+    SoftCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.notes_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            notes.forEach { Text("• " + stringResource(it), style = MaterialTheme.typography.bodySmall, color = AppColors.Muted) }
         }
     }
 }

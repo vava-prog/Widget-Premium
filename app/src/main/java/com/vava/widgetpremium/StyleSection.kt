@@ -99,13 +99,6 @@ fun StyleSection(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
                 label = { Text(stringResource(R.string.style_theme_weather)) }
             )
         }
-        if (style.theme == WidgetTheme.WEATHER) {
-            Text(
-                stringResource(R.string.style_weather_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
         Text(stringResource(R.string.style_accent), style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             WidgetPalette.ACCENTS.forEachIndexed { index, color ->
@@ -141,11 +134,6 @@ fun StyleSection(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
                 onValueChange = { relief = it },
                 valueRange = 0f..100f,
                 onValueChangeFinished = { change(style.copy(glassReliefPercent = relief.toInt())) }
-            )
-            Text(
-                stringResource(R.string.style_glass_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Text(
@@ -186,11 +174,6 @@ fun StyleSection(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
             Text(stringResource(R.string.style_seconds), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
             Switch(checked = style.showSeconds, onCheckedChange = { change(style.copy(showSeconds = it)) })
         }
-        Text(
-            stringResource(R.string.style_seconds_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
         Text(stringResource(R.string.style_text), style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             FilterChip(selected = style.textTone == TextTone.AUTO, onClick = { change(style.copy(textTone = TextTone.AUTO)) },
@@ -234,11 +217,6 @@ fun StyleSection(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
         toggle(R.string.disp_weather_detail, style.showWeatherDetail) { change(style.copy(showWeatherDetail = it)) }
         if (style.theme == WidgetTheme.WEATHER) {
             toggle(R.string.disp_motion, style.weatherMotion) { change(style.copy(weatherMotion = it)) }
-            Text(
-                stringResource(R.string.disp_motion_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
         toggle(R.string.disp_tap, style.tapEnabled) { change(style.copy(tapEnabled = it)) }
         Text(stringResource(R.string.disp_hour_format), style = MaterialTheme.typography.labelLarge)
@@ -328,11 +306,6 @@ fun StyleSection(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
             labelText = fresh.label
             change(fresh)
         }) { Text(stringResource(R.string.style_reset)) }
-        Text(
-            stringResource(R.string.style_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
 
