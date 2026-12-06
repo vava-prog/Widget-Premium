@@ -36,6 +36,7 @@
     <string name="location_unavailable">Không lấy được vị trí. Hãy bật định vị của máy hoặc chọn thành phố thủ công.</string>
     <string name="weather_privacy">Khi tìm và lấy dự báo, tên thành phố và tọa độ được gửi tới Open-Meteo; giờ trăng mọc/lặn lấy từ MET Na Uy (api.met.no) bằng tọa độ làm tròn, một lần mỗi ngày. Nút "Dùng vị trí của máy" chỉ lấy vị trí gần đúng một lần khi bạn bấm, làm tròn khoảng 1 km, không theo dõi và không chạy nền. Ứng dụng không gửi gì khác.</string>
     <string name="weather_attribution">Dữ liệu thời tiết: Open-Meteo.com. Giờ trăng mọc/lặn: MET Norway (CC BY 4.0).</string>
+    <string name="cond_clear_night">Trời quang</string>
     <string name="cond_clear">Trời nắng</string>
     <string name="cond_partly">Có mây</string>
     <string name="cond_cloudy">Nhiều mây</string>

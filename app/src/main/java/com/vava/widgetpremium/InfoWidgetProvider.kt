@@ -90,7 +90,7 @@ class InfoWidgetProvider : AppWidgetProvider() {
                 R.string.weather_widget_fmt,
                 condition.emoji(isDay),
                 Math.round(weather.tempC).toString(),
-                context.getString(condition.labelRes()),
+                context.getString(condition.labelRes(isDay)),
                 city.name
             )
             val fetched = WeatherStore.fetchedAtMs(context)

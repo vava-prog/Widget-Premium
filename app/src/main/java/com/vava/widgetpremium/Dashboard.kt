@@ -109,7 +109,7 @@ fun Dashboard() {
             todayForecast?.let { parts += stringResource(R.string.dash_high_low, Math.round(it.maxC).toInt(), Math.round(it.minC).toInt()) }
             WeatherHero(
                 city = city.name, tempC = Math.round(w.tempC).toInt(), condition = condition, isDay = isDay,
-                conditionLabel = stringResource(condition.labelRes()), detail = parts.joinToString(" · "),
+                conditionLabel = stringResource(condition.labelRes(isDay)), detail = parts.joinToString(" · "),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp)
             )
             // Chữ lớn thì xếp 2x2 để giá trị và đơn vị không bị cắt.

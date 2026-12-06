@@ -170,7 +170,7 @@ class WeekWidgetProvider : AppWidgetProvider() {
                 val day = WidgetUpdater.widgetIsDay(context)
                 views.setTextViewText(R.id.week_temp, Math.round(weather.tempC).toString() + "°")
                 views.setTextViewText(R.id.week_icon, condition.emoji(day))
-                views.setTextViewText(R.id.week_cond, context.getString(condition.labelRes()))
+                views.setTextViewText(R.id.week_cond, context.getString(condition.labelRes(day)))
                 val today0 = weather.days.firstOrNull()
                 views.setTextViewText(
                     R.id.week_range,

@@ -36,6 +36,7 @@
     <string name="location_unavailable">Could not get your location. Turn on location on your device or pick a city manually.</string>
     <string name="weather_privacy">When you search and fetch forecasts, the city name and coordinates are sent to Open-Meteo; moonrise and moonset come from MET Norway (api.met.no) using rounded coordinates, once a day. The "Use my device location" button gets an approximate location once when you tap it, rounded to about 1 km, with no tracking and nothing in the background. Nothing else is sent.</string>
     <string name="weather_attribution">Weather data: Open-Meteo.com. Moonrise and moonset: MET Norway (CC BY 4.0).</string>
+    <string name="cond_clear_night">Clear</string>
     <string name="cond_clear">Clear</string>
     <string name="cond_partly">Partly cloudy</string>
     <string name="cond_cloudy">Cloudy</string>

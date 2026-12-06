@@ -150,7 +150,7 @@ fun WeatherSection() {
                         R.string.weather_current_fmt,
                         condition.emoji(WidgetUpdater.isDay(context)),
                         w.tempC.roundToInt().toString(),
-                        stringResource(condition.labelRes()),
+                        stringResource(condition.labelRes(WidgetUpdater.isDay(context))),
                         w.humidity
                     ),
                     style = MaterialTheme.typography.bodyLarge
@@ -172,6 +172,12 @@ fun WeatherSection() {
         InfoNote(R.string.note_lbl_privacy, R.string.weather_privacy)
         InfoNote(R.string.note_lbl_license, R.string.weather_attribution)
     }
+}
+
+/** Nhãn theo ban ngày hoặc ban đêm: ban đêm không gọi là "nắng". */
+fun Condition.labelRes(isDay: Boolean): Int = when {
+    this == Condition.CLEAR && !isDay -> R.string.cond_clear_night
+    else -> labelRes()
 }
 
 fun Condition.labelRes(): Int = when (this) {
