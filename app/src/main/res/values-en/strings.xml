@@ -363,4 +363,12 @@
     <string name="crash_continue">Clear report and open the app</string>
     <string name="crash_copied">Copied</string>
     <string name="info_toggle">Show explanation</string>
+    <string name="note_lbl_privacy">Privacy</string>
+    <string name="note_lbl_license">Data license (CC BY 4.0)</string>
+    <string name="note_lbl_moon">About moon times</string>
+    <string name="note_lbl_style">About style options</string>
+    <string name="note_lbl_glass">About the glass effect</string>
+    <string name="note_lbl_weather_theme">About the weather theme</string>
+    <string name="note_lbl_seconds">About showing seconds</string>
+    <string name="note_lbl_motion">About motion effects</string>
 </resources>

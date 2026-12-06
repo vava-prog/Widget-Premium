@@ -169,8 +169,8 @@ fun WeatherSection() {
             }
         }
 
-        InfoNote(R.string.weather_privacy)
-        InfoNote(R.string.weather_attribution)
+        InfoNote(R.string.note_lbl_privacy, R.string.weather_privacy)
+        InfoNote(R.string.note_lbl_license, R.string.weather_attribution)
     }
 }
 

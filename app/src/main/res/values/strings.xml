@@ -363,4 +363,12 @@
     <string name="crash_continue">Xóa báo cáo và mở app</string>
     <string name="crash_copied">Đã sao chép</string>
     <string name="info_toggle">Xem giải thích</string>
+    <string name="note_lbl_privacy">Quyền riêng tư</string>
+    <string name="note_lbl_license">Giấy phép dữ liệu (CC BY 4.0)</string>
+    <string name="note_lbl_moon">Về giờ trăng</string>
+    <string name="note_lbl_style">Về tùy chỉnh giao diện</string>
+    <string name="note_lbl_glass">Về hiệu ứng kính</string>
+    <string name="note_lbl_weather_theme">Về giao diện thời tiết</string>
+    <string name="note_lbl_seconds">Về hiển thị giây</string>
+    <string name="note_lbl_motion">Về hiệu ứng chuyển động</string>
 </resources>

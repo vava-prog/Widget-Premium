@@ -3,9 +3,11 @@ package com.vava.widgetpremium
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,16 +25,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Biểu tượng ⓘ: chạm để mở/đóng chú thích ngay tại vị trí đó (vùng chạm 48 dp). */
+/** Dòng tên chú thích kèm ⓘ: chạm cả dòng để mở/đóng nội dung ngay tại vị trí đó (cao tối thiểu 48 dp). */
 @Composable
-fun InfoNote(@StringRes textRes: Int, modifier: Modifier = Modifier) {
+fun InfoNote(@StringRes labelRes: Int, @StringRes textRes: Int, modifier: Modifier = Modifier) {
     var open by rememberSaveable(textRes) { mutableStateOf(false) }
-    val label = stringResource(R.string.info_toggle)
+    val toggle = stringResource(R.string.info_toggle)
     Column(modifier) {
-        Box(
-            Modifier.size(48.dp).clickable(role = Role.Button) { open = !open }.semantics { contentDescription = label },
-            contentAlignment = Alignment.CenterStart
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { open = !open }
+                .semantics { contentDescription = toggle },
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            Text(
+                stringResource(labelRes), Modifier.weight(1f, fill = false),
+                style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = AppColors.Muted
+            )
             Text("ⓘ", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = AppColors.Blue)
         }
         AnimatedVisibility(open) {
