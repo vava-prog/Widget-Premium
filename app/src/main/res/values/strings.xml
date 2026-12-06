@@ -362,5 +362,5 @@
     <string name="crash_share">Chia sẻ báo cáo</string>
     <string name="crash_continue">Xóa báo cáo và mở app</string>
     <string name="crash_copied">Đã sao chép</string>
-    <string name="explain_title">Giải thích và ghi chú</string>
+    <string name="info_toggle">Xem giải thích</string>
 </resources>

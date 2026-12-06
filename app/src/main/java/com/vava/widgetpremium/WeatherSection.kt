@@ -169,6 +169,8 @@ fun WeatherSection() {
             }
         }
 
+        InfoNote(R.string.weather_privacy)
+        InfoNote(R.string.weather_attribution)
     }
 }
 
