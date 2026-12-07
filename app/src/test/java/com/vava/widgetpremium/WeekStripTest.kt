@@ -39,6 +39,16 @@ class WeekStripTest {
         assertEquals("🌙", cells.first().icon) // trời quang sau giờ lặn là trăng
     }
 
+    @Test fun hourlyAppendsRainChanceFromTwentyPercent() {
+        val withRain = weather.copy(hourly = listOf(
+            HourForecast("2026-11-24T18:00", 27.0, 0, rainPercent = 45),
+            HourForecast("2026-11-24T19:00", 26.0, 0, rainPercent = 10),
+            HourForecast("2026-11-24T20:00", 26.0, 0)
+        ))
+        val now = java.time.Instant.parse("2026-11-24T11:20:00Z").toEpochMilli()
+        assertEquals(listOf("27° 45%", "26°", "26°"), WeekStrip.hourly(withRain, now, 3).map { it.temp })
+    }
+
     @Test fun hourlyDaytimeRainKeepsRainIcon() {
         val now = java.time.Instant.parse("2026-11-24T02:30:00Z").toEpochMilli() // 09:30 giờ thành phố
         val first = WeekStrip.hourly(weather, now, 7).first()

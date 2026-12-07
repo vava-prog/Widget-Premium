@@ -338,7 +338,7 @@ object WeekStrip {
     /**
      * Các giờ tới (từ giờ hiện tại ở thành phố, mỗi giờ một ô) để hiện trên dải tuần. Rỗng nếu chưa có dữ liệu
      * theo giờ (bản lưu cũ hoặc chưa tải), khi đó widget quay về dải ngày. Biểu tượng theo ngày hoặc đêm tại
-     * giờ đó; nhiệt độ thiếu thì để trống, không hiện số giả.
+     * giờ đó; nhiệt độ thiếu thì để trống, không hiện số giả. Xác suất mưa từ 20% trở lên ghi kèm sau nhiệt độ.
      */
     fun hourly(weather: Weather?, nowMs: Long, count: Int = 7): List<HourCell> {
         if (weather == null || weather.hourly.isEmpty()) return emptyList()
@@ -348,7 +348,8 @@ object WeekStrip {
             HourCell(
                 label = it.time.takeLast(5),
                 icon = Condition.fromWmo(it.code).emoji(day),
-                temp = if (it.tempC.isNaN()) "" else "${Math.round(it.tempC)}°"
+                temp = if (it.tempC.isNaN()) "" else "${Math.round(it.tempC)}°" +
+                    (it.rainPercent?.takeIf { p -> p >= 20 }?.let { p -> " $p%" } ?: "")
             )
         }
     }
