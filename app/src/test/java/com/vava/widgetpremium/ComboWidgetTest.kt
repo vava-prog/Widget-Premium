@@ -35,7 +35,7 @@ class ComboWidgetTest {
             // Nhãn + số ngày (cao khoảng 1,15 lần cỡ chữ) phải lọt vào phần thân lịch, trừ hoa sen và đệm.
             assertTrue("$w x $h", (m.label + m.number) * 1.15f <= lowerH - 26f + 0.5f)
             assertTrue(m.month * 1.2f <= (bottomH - 16f) / 4f + 6f)
-            assertTrue(m.label >= 9f && m.cond >= 9f)
+            assertTrue(m.label >= 8.5f && m.cond >= 9f)
         }
     }
 }

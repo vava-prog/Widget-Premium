@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.View
@@ -69,13 +70,19 @@ class ComboWidgetProvider : AppWidgetProvider() {
         private const val TILE_TOP_MARGIN = 6f
         private const val TILE_STRIP = 10f
         private const val LOTUS = 18f
-        private const val LOWER_PAD = 8f
+        private const val LOWER_PAD = 9f
         private const val BAND_WEIGHT = 1f
         private const val LOWER_WEIGHT = 3f
 
-        /** Cỡ chữ (dp) của từng phần, tính từ kích thước widget để chữ luôn lọt trong ô của nó, không bị cắt. */
+        /** Cỡ chữ (dp) và chiều cao đường kẻ dọc, tính từ kích thước widget để luôn lọt khung và không mất nội dung. */
         internal data class Metrics(
-            val time: Float, val month: Float, val label: Float, val number: Float, val temp: Float, val cond: Float
+            val time: Float,
+            val month: Float,
+            val label: Float,
+            val number: Float,
+            val temp: Float,
+            val cond: Float,
+            val dividerHeightDp: Int
         )
 
         internal fun timeSizeDp(widthDp: Int, heightDp: Int): Float {
@@ -92,17 +99,31 @@ class ComboWidgetProvider : AppWidgetProvider() {
             val tileBody = bottomH - TILE_TOP_MARGIN - TILE_STRIP
             val bandH = tileBody * BAND_WEIGHT / (BAND_WEIGHT + LOWER_WEIGHT)
             val lowerH = tileBody * LOWER_WEIGHT / (BAND_WEIGHT + LOWER_WEIGHT)
-            val textAvail = lowerH - LOWER_PAD - LOTUS
+            val textAvail = (lowerH - LOWER_PAD - LOTUS).coerceAtLeast(16f)
             val tileW = (widthDp - 2 * PAD) / 2f - GAP / 2f
-            val colW = tileW / 2f
+            val colW = ((tileW - 14f) / 2f).coerceAtLeast(24f)
+
+            val labelSize = minOf(14.5f * k, textAvail * 0.28f / 1.15f, colW / 4.5f).coerceAtLeast(8.5f)
+            val numberSize = minOf(30f * k, textAvail * 0.58f / 1.15f, colW / 1.45f).coerceAtLeast(12f)
+            val dividerH = (labelSize * 1.15f + numberSize * 1.15f + 4f).toInt().coerceIn(24, (textAvail - 4f).toInt().coerceAtLeast(24))
+
             return Metrics(
                 time = timeSizeDp(widthDp, heightDp),
-                month = minOf(15f * k, bandH * 0.65f, tileW / 7.4f).coerceAtLeast(10f),
-                label = minOf(14.5f * k, textAvail * 0.30f / 1.15f, colW / 4.8f).coerceAtLeast(9f),
-                number = minOf(30f * k, textAvail * 0.62f / 1.15f, colW / 1.5f).coerceAtLeast(12f),
+                month = minOf(15f * k, bandH * 0.65f, (tileW - 12f) / 7.2f).coerceAtLeast(9.5f),
+                label = labelSize,
+                number = numberSize,
                 temp = minOf(19f * k, bottomH * 0.21f),
-                cond = minOf(13f * k, bottomH * 0.15f).coerceAtLeast(9.5f)
+                cond = minOf(13f * k, bottomH * 0.15f).coerceAtLeast(9.5f),
+                dividerHeightDp = dividerH
             )
+        }
+
+        /** Tự co nhẹ cỡ chữ nhãn nếu chuỗi chữ dài (ví dụ "Dương Lịch" trên cột hẹp) để không mất chữ. */
+        private fun fittedLabelSize(baseDp: Float, text: String, colWidthDp: Float): Float {
+            if (text.isEmpty()) return baseDp
+            val approxWidth = text.length * baseDp * 0.56f
+            if (approxWidth <= colWidthDp) return baseDp
+            return (baseDp * (colWidthDp / approxWidth)).coerceAtLeast(8f)
         }
 
         internal fun iconFor(condition: Condition, isDay: Boolean): Int = when (condition) {
@@ -138,17 +159,34 @@ class ComboWidgetProvider : AppWidgetProvider() {
         fun buildViews(context: Context, w: Int, h: Int): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_combo)
             val m = metrics(w, h)
+            val d = dataFor(context, LocalDate.now())
+
+            val lunarLabelText = context.getString(R.string.combo_lunar)
+            val solarLabelText = context.getString(R.string.combo_solar)
+            val tileW = (w - 2 * PAD) / 2f - GAP / 2f
+            val colW = ((tileW - 16f) / 2f).coerceAtLeast(24f)
+
+            val lunarLabelSp = fittedLabelSize(m.label, lunarLabelText, colW)
+            val solarLabelSp = fittedLabelSize(m.label, solarLabelText, colW)
+
             fun size(id: Int, dp: Float) = views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, dp)
             size(R.id.combo_time, m.time)
             size(R.id.combo_month, m.month)
-            size(R.id.combo_lunar_label, m.label)
-            size(R.id.combo_solar_label, m.label)
+            size(R.id.combo_lunar_label, lunarLabelSp)
+            size(R.id.combo_solar_label, solarLabelSp)
             size(R.id.combo_lunar_num, m.number)
             size(R.id.combo_solar_num, m.number)
             size(R.id.combo_temp, m.temp)
             size(R.id.combo_cond, m.cond)
 
-            val d = dataFor(context, LocalDate.now())
+            val dividerPx = TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP,
+                m.dividerHeightDp.toFloat(),
+                context.resources.displayMetrics
+            ).toInt().coerceAtLeast(18)
+            // setViewLayoutHeight chỉ có từ Android 12 (API 31); máy cũ giữ chiều cao 38dp khai báo trong XML.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) views.setViewLayoutHeight(R.id.combo_divider_line, dividerPx.toFloat(), TypedValue.COMPLEX_UNIT_PX)
+
             views.setTextViewText(R.id.combo_month, context.getString(R.string.combo_month_year, d.month, d.monthName, d.year))
             views.setTextViewText(R.id.combo_lunar_num, d.lunarDay.toString())
             views.setTextViewText(R.id.combo_solar_num, d.solarDay.toString())

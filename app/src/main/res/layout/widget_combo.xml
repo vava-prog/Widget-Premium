@@ -68,12 +68,14 @@
                         android:layout_weight="1"
                         android:background="@drawable/combo_cal_band"
                         android:gravity="center"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="6dp">
 
                         <TextView
                             android:id="@+id/combo_month"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:ellipsize="end"
                             android:fontFamily="sans-serif-black"
                             android:includeFontPadding="false"
                             android:maxLines="1"
@@ -95,25 +97,31 @@
                         android:background="@drawable/combo_cal_bottom"
                         android:orientation="vertical"
                         android:paddingBottom="5dp"
-                        android:paddingTop="3dp">
+                        android:paddingHorizontal="4dp"
+                        android:paddingTop="4dp">
 
+                        <!-- Hàng chứa 2 cột Âm / Dương + đường kẻ đứng nằm gọn trong vùng ngày -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="0dp"
                             android:layout_weight="1"
+                            android:gravity="center_vertical"
                             android:orientation="horizontal">
 
                             <LinearLayout
+                                android:id="@+id/combo_lunar_col"
                                 android:layout_width="0dp"
-                                android:layout_height="match_parent"
+                                android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:gravity="center"
-                                android:orientation="vertical">
+                                android:orientation="vertical"
+                                android:paddingHorizontal="2dp">
 
                                 <TextView
                                     android:id="@+id/combo_lunar_label"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
+                                    android:ellipsize="end"
                                     android:fontFamily="sans-serif-black"
                                     android:includeFontPadding="false"
                                     android:maxLines="1"
@@ -135,6 +143,7 @@
                                     android:includeFontPadding="false"
                                     android:maxLines="1"
                                     android:paddingBottom="1dp"
+                                    android:paddingTop="1dp"
                                     android:shadowColor="#22000000"
                                     android:shadowDx="0"
                                     android:shadowDy="0.5"
@@ -145,24 +154,29 @@
                                     android:textStyle="bold" />
                             </LinearLayout>
 
+                            <!-- Đường kẻ đứng canh ngang với khối ngày âm/dương -->
                             <FrameLayout
+                                android:id="@+id/combo_divider_line"
                                 android:layout_width="2dp"
-                                android:layout_height="match_parent"
-                                android:layout_marginBottom="6dp"
-                                android:layout_marginTop="6dp"
+                                android:layout_height="38dp"
+                                android:layout_gravity="center_vertical"
+                                android:layout_marginHorizontal="2dp"
                                 android:background="@drawable/combo_divider" />
 
                             <LinearLayout
+                                android:id="@+id/combo_solar_col"
                                 android:layout_width="0dp"
-                                android:layout_height="match_parent"
+                                android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:gravity="center"
-                                android:orientation="vertical">
+                                android:orientation="vertical"
+                                android:paddingHorizontal="2dp">
 
                                 <TextView
                                     android:id="@+id/combo_solar_label"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
+                                    android:ellipsize="end"
                                     android:fontFamily="sans-serif-black"
                                     android:includeFontPadding="false"
                                     android:maxLines="1"
@@ -184,6 +198,7 @@
                                     android:includeFontPadding="false"
                                     android:maxLines="1"
                                     android:paddingBottom="1dp"
+                                    android:paddingTop="1dp"
                                     android:shadowColor="#22000000"
                                     android:shadowDx="0"
                                     android:shadowDy="0.5"
