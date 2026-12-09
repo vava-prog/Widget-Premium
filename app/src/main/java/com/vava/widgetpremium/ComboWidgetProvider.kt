@@ -167,7 +167,8 @@ class ComboWidgetProvider : AppWidgetProvider() {
             val number: Float,
             val temp: Float,
             val cond: Float,
-            val dividerHeightDp: Int
+            val dividerHeightDp: Int,
+            val dividerTopMarginDp: Int
         )
 
         internal fun timeSizeDp(widthDp: Int, heightDp: Int): Float {
@@ -197,7 +198,9 @@ class ComboWidgetProvider : AppWidgetProvider() {
 
             val labelSize = minOf(14.5f * k, textAvail * 0.28f / 1.15f, colW / 4.5f).coerceAtLeast(8.5f)
             val numberSize = minOf(30f * k, textAvail * 0.58f / 1.15f, colW / 1.45f).coerceAtLeast(12f)
-            val dividerH = (labelSize * 1.15f + numberSize * 1.15f + 4f).toInt().coerceIn(24, (textAvail - 4f).toInt().coerceAtLeast(24))
+            // Đường kẻ chỉ cao bằng hàng số và bắt đầu dưới hàng nhãn "Âm Lịch/Dương Lịch" (thấp hơn chữ nhãn).
+            val dividerH = numberSize.toInt().coerceAtLeast(14)
+            val dividerTop = (labelSize * 1.15f).toInt().coerceAtLeast(8)
 
             return Metrics(
                 time = timeDp,
@@ -209,7 +212,8 @@ class ComboWidgetProvider : AppWidgetProvider() {
                 number = numberSize,
                 temp = minOf(19f * k, bottomH * 0.21f),
                 cond = minOf(13f * k, bottomH * 0.15f).coerceAtLeast(9.5f),
-                dividerHeightDp = dividerH
+                dividerHeightDp = dividerH,
+                dividerTopMarginDp = dividerTop
             )
         }
 
@@ -286,14 +290,10 @@ class ComboWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(R.id.combo_battery_box, View.GONE)
             }
 
-            val dividerPx = TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP,
-                m.dividerHeightDp.toFloat(),
-                context.resources.displayMetrics
-            ).toInt().coerceAtLeast(18)
-            // setViewLayoutHeight chỉ có từ Android 12 (API 31); máy cũ giữ chiều cao 38dp khai báo trong XML.
+            // setViewLayoutHeight/Margin chỉ có từ Android 12 (API 31); máy cũ giữ kích thước khai báo trong XML.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                views.setViewLayoutHeight(R.id.combo_divider_line, dividerPx.toFloat(), TypedValue.COMPLEX_UNIT_PX)
+                views.setViewLayoutHeight(R.id.combo_divider_line, m.dividerHeightDp.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+                views.setViewLayoutMargin(R.id.combo_divider_line, RemoteViews.MARGIN_TOP, m.dividerTopMarginDp.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
             }
 
             views.setTextViewText(R.id.combo_month, context.getString(R.string.combo_month_year, d.month, d.monthName, d.year))
