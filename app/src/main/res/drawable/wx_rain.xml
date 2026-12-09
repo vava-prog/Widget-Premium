@@ -1,12 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Biểu tượng thời tiết cho widget Combo, tự vẽ. -->
+<!-- Biểu tượng thời tiết kiểu kính (Liquid Glass) cho widget Combo, tạo từ mô tả hình học. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="48dp"
     android:height="48dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <group android:translateX="1.2" android:translateY="-2.0" android:scaleX="0.9" android:scaleY="0.9">
-        <path android:fillColor="#F2F6FF" android:pathData="M7.5,19.5 A4,4 0 0,1 7.1,11.5 A5.6,5.6 0 0,1 17.6,10.2 A4.6,4.6 0 0,1 17.3,19.5 Z" />
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:pathData="M4.6,21.52 a7.36,7.36 0 1,0 14.72,0 a7.36,7.36 0 1,0 -14.72,0 Z M11.04,13.24 a11.04,11.04 0 1,0 22.08,0 a11.04,11.04 0 1,0 -22.08,0 Z M24.38,20.14 a8.74,8.74 0 1,0 17.48,0 a8.74,8.74 0 1,0 -17.48,0 Z M11.96,19.68 v9.2 h21.16 v-9.2 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="2.2" android:endX="0" android:endY="28.88" android:startColor="#F2F5FF" android:endColor="#B9C6EA" /></aapt:attr>
+    </path>
+    <group>
+        <clip-path android:pathData="M4.6,21.52 a7.36,7.36 0 1,0 14.72,0 a7.36,7.36 0 1,0 -14.72,0 Z M11.04,13.24 a11.04,11.04 0 1,0 22.08,0 a11.04,11.04 0 1,0 -22.08,0 Z M24.38,20.14 a8.74,8.74 0 1,0 17.48,0 a8.74,8.74 0 1,0 -17.48,0 Z M11.96,19.68 v9.2 h21.16 v-9.2 Z" />
+        <path android:pathData="M4.6,20.6 H41.86 V28.88 H4.6 Z">
+            <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="20.6" android:endX="0" android:endY="28.88" android:startColor="#007184C4" android:endColor="#887184C4" /></aapt:attr>
+        </path>
+        <path android:pathData="M11.04,7.72 a6.44,3.13 0 1,0 12.88,0 a6.44,3.13 0 1,0 -12.88,0 Z" android:fillColor="#FFFFFF" android:fillAlpha="0.55" />
     </group>
-    <path android:fillColor="#00000000" android:strokeColor="#5CA8FF" android:strokeWidth="1.7" android:strokeLineCap="round" android:pathData="M8.5,18 L7.5,21 M12.5,18 L11.5,21 M16.5,18 L15.5,21" />
+    <path android:pathData="M14,32.94 C16.86,36.9 17.96,39.1 17.96,40.86 A3.96,3.96 0 0,1 10.04,40.86 C10.04,39.1 11.14,36.9 14,32.94 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="14" android:startY="33.6" android:endX="14" android:endY="44.6" android:startColor="#9AD4FF" android:endColor="#2F7BFF" /></aapt:attr>
+    </path>
+    <path android:pathData="M24,32.94 C26.86,36.9 27.96,39.1 27.96,40.86 A3.96,3.96 0 0,1 20.04,40.86 C20.04,39.1 21.14,36.9 24,32.94 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="33.6" android:endX="24" android:endY="44.6" android:startColor="#9AD4FF" android:endColor="#2F7BFF" /></aapt:attr>
+    </path>
+    <path android:pathData="M34,32.94 C36.86,36.9 37.96,39.1 37.96,40.86 A3.96,3.96 0 0,1 30.04,40.86 C30.04,39.1 31.14,36.9 34,32.94 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="34" android:startY="33.6" android:endX="34" android:endY="44.6" android:startColor="#9AD4FF" android:endColor="#2F7BFF" /></aapt:attr>
+    </path>
 </vector>

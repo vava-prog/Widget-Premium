@@ -1,9 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Biểu tượng thời tiết cho widget Combo, tự vẽ. -->
+<!-- Biểu tượng thời tiết kiểu kính (Liquid Glass) cho widget Combo, tạo từ mô tả hình học. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="48dp"
     android:height="48dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path android:fillColor="#FFD54F" android:pathData="M14,3.5 A9,9 0 1,0 20.5,15.5 A7,7 0 0,1 14,3.5 Z" />
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:pathData="M-1.5,24 a25.5,25.5 0 1,0 51,0 a25.5,25.5 0 1,0 -51,0 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="24" android:centerY="24" android:gradientRadius="25.5" android:startColor="#40FFE082" android:endColor="#00FFE082" /></aapt:attr>
+    </path>
+    <path android:pathData="M29,9.83 A15,15 0 1,0 39.83,29.83 A11.67,11.67 0 0,1 29,9.83 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="9" android:startY="9" android:endX="39" android:endY="39" android:startColor="#FFF7C2" android:centerColor="#FFD152" android:endColor="#F2A93B" /></aapt:attr>
+    </path>
+    <path android:pathData="M38,7.4 Q38.57,9.43 40.6,10 Q38.57,10.57 38,12.6 Q37.43,10.57 35.4,10 Q37.43,9.43 38,7.4 Z" android:fillColor="#FFFFFF" android:fillAlpha="0.9" />
+    <path android:pathData="M10,10 Q10.44,11.56 12,12 Q10.44,12.44 10,14 Q9.56,12.44 8,12 Q9.56,11.56 10,10 Z" android:fillColor="#FFFFFF" android:fillAlpha="0.9" />
+    <path android:pathData="M40,32.2 Q40.4,33.6 41.8,34 Q40.4,34.4 40,35.8 Q39.6,34.4 38.2,34 Q39.6,33.6 40,32.2 Z" android:fillColor="#FFFFFF" android:fillAlpha="0.9" />
+    <path android:pathData="M12,34.4 Q12.35,35.65 13.6,36 Q12.35,36.35 12,37.6 Q11.65,36.35 10.4,36 Q11.65,35.65 12,34.4 Z" android:fillColor="#FFFFFF" android:fillAlpha="0.9" />
 </vector>

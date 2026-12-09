@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="315" android:startColor="#E8384F" android:centerColor="#6E2DBA" android:endColor="#2447D6" />
-    <corners android:radius="26dp" />
-</shape>
+<!-- Nền widget Combo: hồng đỏ bên trái, tím ở giữa, xanh lam bên phải; lớp dải sáng cong phía trên. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="0" android:startColor="#E8386B" android:centerColor="#6E2DBA" android:endColor="#2447D6" />
+            <corners android:radius="26dp" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/combo_bg_swirls" />
+    <item>
+        <shape android:shape="rectangle">
+            <stroke android:width="1dp" android:color="#40FFFFFF" />
+            <corners android:radius="26dp" />
+        </shape>
+    </item>
+</layer-list>

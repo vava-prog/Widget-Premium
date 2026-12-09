@@ -1,13 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Biểu tượng thời tiết cho widget Combo, tự vẽ. -->
+<!-- Biểu tượng thời tiết kiểu kính (Liquid Glass) cho widget Combo, tạo từ mô tả hình học. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="48dp"
     android:height="48dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path android:fillColor="#FFB300" android:pathData="M5.1,8.5 a3.4,3.4 0 1,0 6.8,0 a3.4,3.4 0 1,0 -6.8,0 Z" />
-    <path android:fillColor="#00000000" android:strokeColor="#FFC93C" android:strokeWidth="1.5" android:strokeLineCap="round" android:pathData="M13.43,8.50 L15.13,8.50 M11.99,11.99 L13.19,13.19 M8.50,13.43 L8.50,15.13 M5.01,11.99 L3.81,13.19 M3.57,8.50 L1.87,8.50 M5.01,5.01 L3.81,3.81 M8.50,3.57 L8.50,1.87 M11.99,5.01 L13.19,3.81 " />
-    <group android:translateX="4" android:translateY="5" android:scaleX="0.8" android:scaleY="0.8">
-        <path android:fillColor="#F2F6FF" android:pathData="M7.5,19.5 A4,4 0 0,1 7.1,11.5 A5.6,5.6 0 0,1 17.6,10.2 A4.6,4.6 0 0,1 17.3,19.5 Z" />
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:pathData="M-0.15,16 a16.15,16.15 0 1,0 32.3,0 a16.15,16.15 0 1,0 -32.3,0 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="16" android:centerY="16" android:gradientRadius="16.15" android:startColor="#A0FFD54F" android:endColor="#00FFD54F" /></aapt:attr>
+    </path>
+    <path android:pathData="M25.37,21.81 L31.31,22.34 L26.73,18.51 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="16" android:centerY="16" android:gradientRadius="17" android:startColor="#FFD23F" android:endColor="#FF9F1A" /></aapt:attr>
+    </path>
+    <path android:pathData="M18.51,26.73 L22.34,31.31 L21.81,25.37 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="16" android:centerY="16" android:gradientRadius="17" android:startColor="#FFD23F" android:endColor="#FF9F1A" /></aapt:attr>
+    </path>
+    <path android:pathData="M10.19,25.37 L9.66,31.31 L13.49,26.73 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="16" android:centerY="16" android:gradientRadius="17" android:startColor="#FFD23F" android:endColor="#FF9F1A" /></aapt:attr>
+    </path>
+    <path android:pathData="M5.27,18.51 L0.69,22.34 L6.63,21.81 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="16" android:centerY="16" android:gradientRadius="17" android:startColor="#FFD23F" android:endColor="#FF9F1A" /></aapt:attr>
+    </path>
+    <path android:pathData="M6.63,10.19 L0.69,9.66 L5.27,13.49 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="16" android:centerY="16" android:gradientRadius="17" android:startColor="#FFD23F" android:endColor="#FF9F1A" /></aapt:attr>
+    </path>
+    <path android:pathData="M13.49,5.27 L9.66,0.69 L10.19,6.63 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="16" android:centerY="16" android:gradientRadius="17" android:startColor="#FFD23F" android:endColor="#FF9F1A" /></aapt:attr>
+    </path>
+    <path android:pathData="M21.81,6.63 L22.34,0.69 L18.51,5.27 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="16" android:centerY="16" android:gradientRadius="17" android:startColor="#FFD23F" android:endColor="#FF9F1A" /></aapt:attr>
+    </path>
+    <path android:pathData="M26.73,13.49 L31.31,9.66 L25.37,10.19 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="16" android:centerY="16" android:gradientRadius="17" android:startColor="#FFD23F" android:endColor="#FF9F1A" /></aapt:attr>
+    </path>
+    <path android:pathData="M7.5,16 a8.5,8.5 0 1,0 17,0 a8.5,8.5 0 1,0 -17,0 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="13.88" android:centerY="13.45" android:gradientRadius="12.75" android:startColor="#FFF8C4" android:centerColor="#FFC93C" android:endColor="#FF8F00" /></aapt:attr>
+    </path>
+    <path android:pathData="M10.05,14.72 a4.68,2.72 -30 1,1 7.65,-4.25 a4.68,2.72 -30 1,0 -7.65,4.25 Z" android:fillColor="#FFFFFF" android:fillAlpha="0.35" />
+    <path android:pathData="M10.2,36.04 a6.72,6.72 0 1,0 13.44,0 a6.72,6.72 0 1,0 -13.44,0 Z M16.08,28.48 a10.08,10.08 0 1,0 20.16,0 a10.08,10.08 0 1,0 -20.16,0 Z M28.26,34.78 a7.98,7.98 0 1,0 15.96,0 a7.98,7.98 0 1,0 -15.96,0 Z M16.92,34.36 v8.4 h19.32 v-8.4 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="18.4" android:endX="0" android:endY="42.76" android:startColor="#FFFFFF" android:endColor="#CFDCFF" /></aapt:attr>
+    </path>
+    <group>
+        <clip-path android:pathData="M10.2,36.04 a6.72,6.72 0 1,0 13.44,0 a6.72,6.72 0 1,0 -13.44,0 Z M16.08,28.48 a10.08,10.08 0 1,0 20.16,0 a10.08,10.08 0 1,0 -20.16,0 Z M28.26,34.78 a7.98,7.98 0 1,0 15.96,0 a7.98,7.98 0 1,0 -15.96,0 Z M16.92,34.36 v8.4 h19.32 v-8.4 Z" />
+        <path android:pathData="M10.2,35.2 H44.22 V42.76 H10.2 Z">
+            <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="35.2" android:endX="0" android:endY="42.76" android:startColor="#008C9FE0" android:endColor="#888C9FE0" /></aapt:attr>
+        </path>
+        <path android:pathData="M16.08,23.44 a5.88,2.86 0 1,0 11.76,0 a5.88,2.86 0 1,0 -11.76,0 Z" android:fillColor="#FFFFFF" android:fillAlpha="0.55" />
     </group>
 </vector>
