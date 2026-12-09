@@ -3,7 +3,7 @@
     android:description="@string/widget_combo_desc"
     android:initialLayout="@layout/widget_loading"
     android:minWidth="220dp"
-    android:minHeight="160dp"
+    android:minHeight="190dp"
     android:previewLayout="@layout/widget_combo"
     android:resizeMode="horizontal|vertical"
     android:targetCellHeight="3"

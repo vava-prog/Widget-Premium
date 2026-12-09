@@ -27,15 +27,15 @@ class ComboWidgetTest {
     }
 
     @Test fun textStaysInsideItsCellAtCommonSizes() {
-        listOf(220 to 160, 250 to 188, 320 to 240, 400 to 300).forEach { (w, h) ->
+        listOf(220 to 190, 250 to 200, 320 to 240, 400 to 300).forEach { (w, h) ->
             val m = ComboWidgetProvider.metrics(w, h)
             val inner = h - 28f
             val bottomH = inner * 1.3f / 2.3f
-            val lowerH = (bottomH - 16f) * 3f / 4f
+            val lowerH = (bottomH - 16f) * 3f / 4f // trừ khe trên 6dp và dải đỏ 10dp; thân lịch còn trừ đệm 8dp và hoa sen 18dp
             // Nhãn + số ngày (cao khoảng 1,15 lần cỡ chữ) phải lọt vào phần thân lịch, trừ hoa sen và đệm.
-            assertTrue("$w x $h", (m.label + m.number) * 1.15f <= lowerH - 17f + 0.5f || m.number <= 12f)
+            assertTrue("$w x $h", (m.label + m.number) * 1.15f <= lowerH - 26f + 0.5f)
             assertTrue(m.month * 1.2f <= (bottomH - 16f) / 4f + 6f)
-            assertTrue(m.label >= 7f && m.cond >= 9f)
+            assertTrue(m.label >= 9f && m.cond >= 9f)
         }
     }
 }

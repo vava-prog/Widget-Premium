@@ -68,8 +68,8 @@ class ComboWidgetProvider : AppWidgetProvider() {
         private const val BOTTOM_WEIGHT = 1.3f
         private const val TILE_TOP_MARGIN = 6f
         private const val TILE_STRIP = 10f
-        private const val LOTUS = 11f
-        private const val LOWER_PAD = 6f
+        private const val LOTUS = 18f
+        private const val LOWER_PAD = 8f
         private const val BAND_WEIGHT = 1f
         private const val LOWER_WEIGHT = 3f
 
@@ -97,11 +97,11 @@ class ComboWidgetProvider : AppWidgetProvider() {
             val colW = tileW / 2f
             return Metrics(
                 time = timeSizeDp(widthDp, heightDp),
-                month = minOf(14f * k, bandH * 0.62f, tileW / 7.8f).coerceAtLeast(9f),
-                label = minOf(12f * k, textAvail * 0.26f / 1.15f, colW / 5.6f).coerceAtLeast(7f),
-                number = minOf(30f * k, textAvail * 0.68f / 1.15f, colW / 1.45f).coerceAtLeast(12f),
-                temp = minOf(18f * k, bottomH * 0.2f),
-                cond = minOf(12f * k, bottomH * 0.14f).coerceAtLeast(9f)
+                month = minOf(15f * k, bandH * 0.65f, tileW / 7.4f).coerceAtLeast(10f),
+                label = minOf(14.5f * k, textAvail * 0.30f / 1.15f, colW / 4.8f).coerceAtLeast(9f),
+                number = minOf(30f * k, textAvail * 0.62f / 1.15f, colW / 1.5f).coerceAtLeast(12f),
+                temp = minOf(19f * k, bottomH * 0.21f),
+                cond = minOf(13f * k, bottomH * 0.15f).coerceAtLeast(9.5f)
             )
         }
 
