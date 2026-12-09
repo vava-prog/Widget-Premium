@@ -61,9 +61,49 @@ class ComboWidgetProvider : AppWidgetProvider() {
         internal fun scale(widthDp: Int, heightDp: Int): Float =
             minOf(widthDp / 250f, heightDp / 188f).coerceIn(0.7f, 2.2f)
 
-        /** Cỡ số giờ (dp): theo chiều cao, nhưng không vượt quá những gì vừa chiều rộng (khoảng 2,7 lần cỡ chữ cho "HH:mm"). */
-        internal fun timeSizeDp(widthDp: Int, heightDp: Int): Float =
-            minOf(64f * scale(widthDp, heightDp), (widthDp - 40f) / 2.7f).coerceAtLeast(20f)
+        // Các hằng số này phải khớp res/layout/widget_combo.xml (đệm ngoài, khe, tỉ lệ weight, dải đỏ, hoa sen).
+        private const val PAD = 10f
+        private const val GAP = 8f
+        private const val TOP_WEIGHT = 1f
+        private const val BOTTOM_WEIGHT = 1.3f
+        private const val TILE_TOP_MARGIN = 6f
+        private const val TILE_STRIP = 10f
+        private const val LOTUS = 11f
+        private const val LOWER_PAD = 6f
+        private const val BAND_WEIGHT = 1f
+        private const val LOWER_WEIGHT = 3f
+
+        /** Cỡ chữ (dp) của từng phần, tính từ kích thước widget để chữ luôn lọt trong ô của nó, không bị cắt. */
+        internal data class Metrics(
+            val time: Float, val month: Float, val label: Float, val number: Float, val temp: Float, val cond: Float
+        )
+
+        internal fun timeSizeDp(widthDp: Int, heightDp: Int): Float {
+            val inner = heightDp - 2 * PAD - GAP
+            val pillH = inner * TOP_WEIGHT / (TOP_WEIGHT + BOTTOM_WEIGHT)
+            // Khoảng 2,7 lần cỡ chữ cho "HH:mm"; chiều cao chữ không quá 72% chiều cao khung.
+            return minOf(64f * scale(widthDp, heightDp), (widthDp - 2 * PAD - 20f) / 2.7f, pillH * 0.72f).coerceAtLeast(20f)
+        }
+
+        internal fun metrics(widthDp: Int, heightDp: Int): Metrics {
+            val k = scale(widthDp, heightDp)
+            val inner = heightDp - 2 * PAD - GAP
+            val bottomH = inner * BOTTOM_WEIGHT / (TOP_WEIGHT + BOTTOM_WEIGHT)
+            val tileBody = bottomH - TILE_TOP_MARGIN - TILE_STRIP
+            val bandH = tileBody * BAND_WEIGHT / (BAND_WEIGHT + LOWER_WEIGHT)
+            val lowerH = tileBody * LOWER_WEIGHT / (BAND_WEIGHT + LOWER_WEIGHT)
+            val textAvail = lowerH - LOWER_PAD - LOTUS
+            val tileW = (widthDp - 2 * PAD) / 2f - GAP / 2f
+            val colW = tileW / 2f
+            return Metrics(
+                time = timeSizeDp(widthDp, heightDp),
+                month = minOf(14f * k, bandH * 0.62f, tileW / 7.8f).coerceAtLeast(9f),
+                label = minOf(12f * k, textAvail * 0.26f / 1.15f, colW / 5.6f).coerceAtLeast(7f),
+                number = minOf(30f * k, textAvail * 0.68f / 1.15f, colW / 1.45f).coerceAtLeast(12f),
+                temp = minOf(18f * k, bottomH * 0.2f),
+                cond = minOf(12f * k, bottomH * 0.14f).coerceAtLeast(9f)
+            )
+        }
 
         internal fun iconFor(condition: Condition, isDay: Boolean): Int = when (condition) {
             Condition.CLEAR -> if (isDay) R.drawable.wx_clear_day else R.drawable.wx_clear_night
@@ -75,32 +115,49 @@ class ComboWidgetProvider : AppWidgetProvider() {
             Condition.THUNDER -> R.drawable.wx_thunder
         }
 
+        /** Dữ liệu hiển thị của widget; đổi giá trị ở đây là đổi chữ trên widget. */
+        data class ComboData(
+            val solarDay: Int, val lunarDay: Int, val month: Int, val year: Int, val monthName: String,
+            val temp: String?, val condition: String?, @androidx.annotation.DrawableRes val icon: Int?
+        )
+
+        internal fun dataFor(context: Context, today: LocalDate): ComboData {
+            val weather = WeatherStore.cached(context)
+            val monthName = today.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
+            if (weather == null) {
+                return ComboData(today.dayOfMonth, VietCalendar.lunarOf(today).day, today.monthValue, today.year, monthName, null, null, null)
+            }
+            val condition = Condition.fromWmo(weather.code)
+            val day = WidgetUpdater.isDay(context)
+            return ComboData(
+                today.dayOfMonth, VietCalendar.lunarOf(today).day, today.monthValue, today.year, monthName,
+                Math.round(weather.tempC).toString() + "°", context.getString(condition.labelRes(day)), iconFor(condition, day)
+            )
+        }
+
         fun buildViews(context: Context, w: Int, h: Int): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_combo)
-            val k = scale(w, h)
+            val m = metrics(w, h)
             fun size(id: Int, dp: Float) = views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, dp)
-            size(R.id.combo_time, timeSizeDp(w, h))
-            size(R.id.combo_lunar_label, 12f * k)
-            size(R.id.combo_solar_label, 12f * k)
-            size(R.id.combo_lunar_num, 30f * k)
-            size(R.id.combo_solar_num, 30f * k)
-            size(R.id.combo_temp, 18f * k)
-            size(R.id.combo_cond, 12f * k)
+            size(R.id.combo_time, m.time)
+            size(R.id.combo_month, m.month)
+            size(R.id.combo_lunar_label, m.label)
+            size(R.id.combo_solar_label, m.label)
+            size(R.id.combo_lunar_num, m.number)
+            size(R.id.combo_solar_num, m.number)
+            size(R.id.combo_temp, m.temp)
+            size(R.id.combo_cond, m.cond)
 
-            val today = LocalDate.now()
-            views.setTextViewText(R.id.combo_lunar_num, VietCalendar.lunarOf(today).day.toString())
-            views.setTextViewText(R.id.combo_solar_num, today.dayOfMonth.toString())
-
-            val weather = WeatherStore.cached(context)
-            if (weather != null) {
-                val condition = Condition.fromWmo(weather.code)
-                val day = WidgetUpdater.isDay(context)
-                val label = context.getString(condition.labelRes(day))
+            val d = dataFor(context, LocalDate.now())
+            views.setTextViewText(R.id.combo_month, context.getString(R.string.combo_month_year, d.month, d.monthName, d.year))
+            views.setTextViewText(R.id.combo_lunar_num, d.lunarDay.toString())
+            views.setTextViewText(R.id.combo_solar_num, d.solarDay.toString())
+            if (d.icon != null) {
                 views.setViewVisibility(R.id.combo_icon, View.VISIBLE)
-                views.setImageViewResource(R.id.combo_icon, iconFor(condition, day))
-                views.setContentDescription(R.id.combo_icon, label)
-                views.setTextViewText(R.id.combo_temp, Math.round(weather.tempC).toString() + "°")
-                views.setTextViewText(R.id.combo_cond, label)
+                views.setImageViewResource(R.id.combo_icon, d.icon)
+                views.setContentDescription(R.id.combo_icon, d.condition)
+                views.setTextViewText(R.id.combo_temp, d.temp.orEmpty())
+                views.setTextViewText(R.id.combo_cond, d.condition.orEmpty())
             } else {
                 views.setViewVisibility(R.id.combo_icon, View.GONE)
                 views.setTextViewText(R.id.combo_temp, "")

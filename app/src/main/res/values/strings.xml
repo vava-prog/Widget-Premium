@@ -377,4 +377,5 @@
     <string name="btn_add_combo_widget">Thêm widget Combo</string>
     <string name="combo_lunar">Âm Lịch</string>
     <string name="combo_solar">Dương Lịch</string>
+    <string name="combo_month_year" formatted="true">Tháng %1$d, %3$d</string>
 </resources>
