@@ -220,7 +220,7 @@ class ComboWidgetProvider : AppWidgetProvider() {
         /** Tự co nhẹ cỡ chữ nhãn nếu chuỗi chữ dài (ví dụ "Dương Lịch" trên cột hẹp) để không mất chữ. */
         private fun fittedLabelSize(baseDp: Float, text: String, colWidthDp: Float): Float {
             if (text.isEmpty()) return baseDp
-            val approxWidth = text.length * baseDp * 0.56f
+            val approxWidth = text.length * baseDp * 0.68f
             if (approxWidth <= colWidthDp) return baseDp
             return (baseDp * (colWidthDp / approxWidth)).coerceAtLeast(8f)
         }

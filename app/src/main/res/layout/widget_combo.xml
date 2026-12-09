@@ -151,61 +151,6 @@
                             android:orientation="horizontal">
 
                             <LinearLayout
-                                android:id="@+id/combo_lunar_col"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:gravity="center"
-                                android:orientation="vertical"
-                                android:paddingHorizontal="2dp">
-
-                                <TextView
-                                    android:id="@+id/combo_lunar_label"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:ellipsize="end"
-                                    android:fontFamily="sans-serif-black"
-                                    android:includeFontPadding="false"
-                                    android:maxLines="1"
-                                    android:paddingBottom="1dp"
-                                    android:shadowColor="#26000000"
-                                    android:shadowDx="0"
-                                    android:shadowDy="0.5"
-                                    android:shadowRadius="1.2"
-                                    android:text="@string/combo_lunar"
-                                    android:textColor="#1F184B"
-                                    android:textSize="14.5sp"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:id="@+id/combo_lunar_num"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:fontFamily="sans-serif-black"
-                                    android:includeFontPadding="false"
-                                    android:maxLines="1"
-                                    android:paddingBottom="1dp"
-                                    android:paddingTop="1dp"
-                                    android:shadowColor="#22000000"
-                                    android:shadowDx="0"
-                                    android:shadowDy="0.5"
-                                    android:shadowRadius="1"
-                                    android:text="24"
-                                    android:textColor="#B3261E"
-                                    android:textSize="30sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-
-                            <FrameLayout
-                                android:id="@+id/combo_divider_line"
-                                android:layout_width="2dp"
-                                android:layout_height="28dp"
-                                android:layout_gravity="center_vertical"
-                                android:layout_marginHorizontal="2dp"
-                                android:layout_marginTop="16dp"
-                                android:background="@drawable/combo_divider" />
-
-                            <LinearLayout
                                 android:id="@+id/combo_solar_col"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -247,6 +192,61 @@
                                     android:shadowRadius="1"
                                     android:text="15"
                                     android:textColor="#1E1A4F"
+                                    android:textSize="30sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                            <FrameLayout
+                                android:id="@+id/combo_divider_line"
+                                android:layout_width="2dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center_vertical"
+                                android:layout_marginHorizontal="2dp"
+                                android:layout_marginTop="16dp"
+                                android:background="@drawable/combo_divider" />
+
+                            <LinearLayout
+                                android:id="@+id/combo_lunar_col"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:paddingHorizontal="2dp">
+
+                                <TextView
+                                    android:id="@+id/combo_lunar_label"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:ellipsize="end"
+                                    android:fontFamily="sans-serif-black"
+                                    android:includeFontPadding="false"
+                                    android:maxLines="1"
+                                    android:paddingBottom="1dp"
+                                    android:shadowColor="#26000000"
+                                    android:shadowDx="0"
+                                    android:shadowDy="0.5"
+                                    android:shadowRadius="1.2"
+                                    android:text="@string/combo_lunar"
+                                    android:textColor="#1F184B"
+                                    android:textSize="14.5sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/combo_lunar_num"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="sans-serif-black"
+                                    android:includeFontPadding="false"
+                                    android:maxLines="1"
+                                    android:paddingBottom="1dp"
+                                    android:paddingTop="1dp"
+                                    android:shadowColor="#22000000"
+                                    android:shadowDx="0"
+                                    android:shadowDy="0.5"
+                                    android:shadowRadius="1"
+                                    android:text="24"
+                                    android:textColor="#B3261E"
                                     android:textSize="30sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
