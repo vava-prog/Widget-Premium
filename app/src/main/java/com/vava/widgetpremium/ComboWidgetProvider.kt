@@ -267,8 +267,9 @@ class ComboWidgetProvider : AppWidgetProvider() {
             val tileW = (w - 2 * PAD) / 2f - GAP / 2f
             val colW = ((tileW - 16f) / 2f).coerceAtLeast(24f)
 
-            val lunarLabelSp = fittedLabelSize(m.label, lunarLabelText, colW)
-            val solarLabelSp = fittedLabelSize(m.label, solarLabelText, colW)
+            // Hai nhãn cùng một cỡ chữ (lấy cỡ vừa cho nhãn dài hơn) để nhìn đều nhau.
+            val lunarLabelSp = minOf(fittedLabelSize(m.label, lunarLabelText, colW), fittedLabelSize(m.label, solarLabelText, colW))
+            val solarLabelSp = lunarLabelSp
 
             fun size(id: Int, dp: Float) = views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, dp)
             size(R.id.combo_time, m.time)
