@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Biểu tượng pin ngang mặc định (khung xem trước); widget thật thay bằng hình vẽ theo % pin. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="15dp"
+    android:viewportWidth="32"
+    android:viewportHeight="15">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M4,1.2H25A3,3 0 0,1 28,4.2V10.8A3,3 0 0,1 25,13.8H4A3,3 0 0,1 1,10.8V4.2A3,3 0 0,1 4,1.2Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M4.5,4H19V11H4.5Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M29.5,5H30.5A1,1 0 0,1 31.5,6V9A1,1 0 0,1 30.5,10H29.5Z" />
+</vector>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget Combo: giờ lớn ở trên, tờ lịch âm/dương bên trái, thời tiết bên phải. Chia theo tỉ lệ (weight) để co giãn theo kích thước. -->
+<!-- Widget Combo: giờ lớn + cụm %pin/icon pin ở trên, tờ lịch âm/dương bên trái, thời tiết bên phải. Chia theo tỉ lệ (weight) để co giãn theo kích thước. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -18,24 +18,67 @@
             android:layout_height="0dp"
             android:layout_marginBottom="8dp"
             android:layout_weight="1"
-            android:background="@drawable/combo_pill">
+            android:background="@drawable/combo_pill"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="4dp">
 
-            <TextClock
-                android:id="@+id/combo_time"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:fontFamily="sans-serif-black"
-                android:format12Hour="HH:mm"
-                android:format24Hour="HH:mm"
-                android:includeFontPadding="false"
-                android:shadowColor="#66000000"
-                android:shadowDx="0"
-                android:shadowDy="2"
-                android:shadowRadius="4"
-                android:textColor="#FFFFFFFF"
-                android:textSize="56sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextClock
+                    android:id="@+id/combo_time"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-black"
+                    android:format12Hour="HH:mm"
+                    android:format24Hour="HH:mm"
+                    android:includeFontPadding="false"
+                    android:shadowColor="#66000000"
+                    android:shadowDx="0"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="56sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/combo_battery_box"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/combo_battery"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-black"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:shadowColor="#66000000"
+                        android:shadowDx="0"
+                        android:shadowDy="1.5"
+                        android:shadowRadius="3"
+                        android:text="85%"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <ImageView
+                        android:id="@+id/combo_battery_icon"
+                        android:layout_width="32dp"
+                        android:layout_height="15dp"
+                        android:layout_marginTop="3dp"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_battery_pill" />
+                </LinearLayout>
+            </LinearLayout>
         </FrameLayout>
 
         <LinearLayout
@@ -100,7 +143,6 @@
                         android:paddingHorizontal="4dp"
                         android:paddingTop="4dp">
 
-                        <!-- Hàng chứa 2 cột Âm / Dương + đường kẻ đứng nằm gọn trong vùng ngày -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="0dp"
@@ -154,7 +196,6 @@
                                     android:textStyle="bold" />
                             </LinearLayout>
 
-                            <!-- Đường kẻ đứng canh ngang với khối ngày âm/dương -->
                             <FrameLayout
                                 android:id="@+id/combo_divider_line"
                                 android:layout_width="2dp"

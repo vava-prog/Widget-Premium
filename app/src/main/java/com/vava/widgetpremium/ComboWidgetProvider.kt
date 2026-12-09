@@ -5,6 +5,13 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
@@ -13,7 +20,7 @@ import android.widget.RemoteViews
 import java.time.LocalDate
 
 /**
- * Widget Combo: giờ lớn trong khung kính ở trên, tờ lịch ngày âm | ngày dương bên trái, thời tiết bên phải.
+ * Widget Combo: giờ lớn + cụm %pin/icon pin trong khung kính ở trên, tờ lịch ngày âm | ngày dương bên trái, thời tiết bên phải.
  * Bố cục chia theo tỉ lệ nên giữ dáng khi đổi kích thước; cỡ chữ tính từ kích thước widget (dp, không phụ thuộc
  * cỡ chữ hệ thống để khỏi tràn). Giờ do TextClock của hệ thống vẽ; ngày đổi qua DATE_CHANGED. Chưa chọn thành phố
  * thì khối thời tiết chỉ nhắc chọn thành phố, không hiện số giả.
@@ -38,7 +45,14 @@ class ComboWidgetProvider : AppWidgetProvider() {
 
     companion object {
         private val REFRESH_ACTIONS = setOf(
-            Intent.ACTION_DATE_CHANGED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED
+            Intent.ACTION_DATE_CHANGED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            // ACTION_BATTERY_CHANGED không nhận được qua manifest; cắm/rút sạc và pin yếu thì có.
+            Intent.ACTION_POWER_CONNECTED,
+            Intent.ACTION_POWER_DISCONNECTED,
+            Intent.ACTION_BATTERY_LOW,
+            Intent.ACTION_BATTERY_OKAY
         )
 
         fun updateAll(context: Context) {
@@ -58,6 +72,74 @@ class ComboWidgetProvider : AppWidgetProvider() {
             manager.updateAppWidget(id, views)
         }
 
+        /** Lấy trạng thái pin hiện tại (% pin và đang sạc hay không). */
+        internal fun batteryState(context: Context): Pair<Int?, Boolean> {
+            val sticky = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val status = sticky?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+            val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
+            val level = sticky?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+            val scale = sticky?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+            if (level >= 0 && scale > 0) {
+                return ((level * 100f) / scale).toInt().coerceIn(0, 100) to isCharging
+            }
+            val bm = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
+            val cap = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1
+            return (if (cap in 0..100) cap else null) to isCharging
+        }
+
+        /** Vẽ bitmap biểu tượng pin ngang động theo % pin (không phụ thuộc file drawable ngoài). */
+        internal fun makeBatteryBitmap(context: Context, percent: Int, isCharging: Boolean, widthDp: Float, heightDp: Float): Bitmap {
+            val dm = context.resources.displayMetrics
+            val wPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, widthDp, dm).toInt().coerceAtLeast(24)
+            val hPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, heightDp, dm).toInt().coerceAtLeast(12)
+            val bmp = Bitmap.createBitmap(wPx, hPx, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bmp)
+
+            val stroke = (hPx * 0.13f).coerceAtLeast(1.8f)
+            val capW = (wPx * 0.10f).coerceAtLeast(2.5f)
+            val capH = hPx * 0.36f
+            val bodyRight = wPx - capW - stroke * 0.5f
+            val radius = (hPx * 0.22f).coerceAtLeast(2f)
+
+            val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = stroke
+                color = Color.WHITE
+            }
+            val bodyRect = RectF(stroke * 0.5f, stroke * 0.5f, bodyRight, hPx - stroke * 0.5f)
+            canvas.drawRoundRect(bodyRect, radius, radius, outlinePaint)
+
+            val capTop = (hPx - capH) / 2f
+            val capRect = RectF(bodyRight + stroke * 0.3f, capTop, wPx - stroke * 0.2f, capTop + capH)
+            val capPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.FILL
+                color = Color.WHITE
+            }
+            canvas.drawRoundRect(capRect, radius * 0.6f, radius * 0.6f, capPaint)
+
+            val innerPad = stroke + (hPx * 0.10f).coerceAtLeast(1.5f)
+            val maxFillW = (bodyRect.width() - innerPad * 2f).coerceAtLeast(0f)
+            val fillW = maxFillW * (percent.coerceIn(0, 100) / 100f)
+            if (fillW > 0f) {
+                val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    style = Paint.Style.FILL
+                    color = when {
+                        isCharging -> Color.parseColor("#69F0AE")
+                        percent <= 15 -> Color.parseColor("#FF5252")
+                        else -> Color.WHITE
+                    }
+                }
+                val fillRect = RectF(
+                    bodyRect.left + innerPad,
+                    bodyRect.top + innerPad,
+                    bodyRect.left + innerPad + fillW,
+                    bodyRect.bottom - innerPad
+                )
+                canvas.drawRoundRect(fillRect, (radius * 0.6f).coerceAtLeast(1.5f), (radius * 0.6f).coerceAtLeast(1.5f), fillPaint)
+            }
+            return bmp
+        }
+
         /** Hệ số co giãn theo kích thước widget so với cỡ chuẩn 250x188 dp. */
         internal fun scale(widthDp: Int, heightDp: Int): Float =
             minOf(widthDp / 250f, heightDp / 188f).coerceIn(0.7f, 2.2f)
@@ -74,9 +156,12 @@ class ComboWidgetProvider : AppWidgetProvider() {
         private const val BAND_WEIGHT = 1f
         private const val LOWER_WEIGHT = 3f
 
-        /** Cỡ chữ (dp) và chiều cao đường kẻ dọc, tính từ kích thước widget để luôn lọt khung và không mất nội dung. */
+        /** Cỡ chữ (dp), kích thước icon pin và chiều cao đường kẻ dọc, tính từ kích thước widget để luôn lọt khung. */
         internal data class Metrics(
             val time: Float,
+            val battery: Float,
+            val batteryIconW: Float,
+            val batteryIconH: Float,
             val month: Float,
             val label: Float,
             val number: Float,
@@ -88,12 +173,19 @@ class ComboWidgetProvider : AppWidgetProvider() {
         internal fun timeSizeDp(widthDp: Int, heightDp: Int): Float {
             val inner = heightDp - 2 * PAD - GAP
             val pillH = inner * TOP_WEIGHT / (TOP_WEIGHT + BOTTOM_WEIGHT)
-            // Khoảng 2,7 lần cỡ chữ cho "HH:mm"; chiều cao chữ không quá 72% chiều cao khung.
-            return minOf(64f * scale(widthDp, heightDp), (widthDp - 2 * PAD - 20f) / 2.7f, pillH * 0.72f).coerceAtLeast(20f)
+            // Nhường ~52dp cho cụm %pin + icon pin bên cạnh "HH:mm"; chiều cao chữ không quá 72% chiều cao khung.
+            return minOf(62f * scale(widthDp, heightDp), (widthDp - 2 * PAD - 72f) / 2.7f, pillH * 0.72f).coerceAtLeast(20f)
+        }
+
+        internal fun batterySizeDp(widthDp: Int, heightDp: Int, timeDp: Float): Float {
+            val k = scale(widthDp, heightDp)
+            return minOf(16f * k, timeDp * 0.32f).coerceAtLeast(10f)
         }
 
         internal fun metrics(widthDp: Int, heightDp: Int): Metrics {
             val k = scale(widthDp, heightDp)
+            val timeDp = timeSizeDp(widthDp, heightDp)
+            val batteryDp = batterySizeDp(widthDp, heightDp, timeDp)
             val inner = heightDp - 2 * PAD - GAP
             val bottomH = inner * BOTTOM_WEIGHT / (TOP_WEIGHT + BOTTOM_WEIGHT)
             val tileBody = bottomH - TILE_TOP_MARGIN - TILE_STRIP
@@ -108,7 +200,10 @@ class ComboWidgetProvider : AppWidgetProvider() {
             val dividerH = (labelSize * 1.15f + numberSize * 1.15f + 4f).toInt().coerceIn(24, (textAvail - 4f).toInt().coerceAtLeast(24))
 
             return Metrics(
-                time = timeSizeDp(widthDp, heightDp),
+                time = timeDp,
+                battery = batteryDp,
+                batteryIconW = (batteryDp * 2.0f).coerceIn(22f, 44f),
+                batteryIconH = (batteryDp * 0.92f).coerceIn(10f, 20f),
                 month = minOf(15f * k, bandH * 0.65f, (tileW - 12f) / 7.2f).coerceAtLeast(9.5f),
                 label = labelSize,
                 number = numberSize,
@@ -139,19 +234,21 @@ class ComboWidgetProvider : AppWidgetProvider() {
         /** Dữ liệu hiển thị của widget; đổi giá trị ở đây là đổi chữ trên widget. */
         data class ComboData(
             val solarDay: Int, val lunarDay: Int, val month: Int, val year: Int, val monthName: String,
-            val temp: String?, val condition: String?, @androidx.annotation.DrawableRes val icon: Int?
+            val batteryPct: Int?, val isCharging: Boolean, val temp: String?, val condition: String?,
+            @androidx.annotation.DrawableRes val icon: Int?
         )
 
         internal fun dataFor(context: Context, today: LocalDate): ComboData {
             val weather = WeatherStore.cached(context)
             val monthName = today.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
+            val (pct, charging) = batteryState(context)
             if (weather == null) {
-                return ComboData(today.dayOfMonth, VietCalendar.lunarOf(today).day, today.monthValue, today.year, monthName, null, null, null)
+                return ComboData(today.dayOfMonth, VietCalendar.lunarOf(today).day, today.monthValue, today.year, monthName, pct, charging, null, null, null)
             }
             val condition = Condition.fromWmo(weather.code)
             val day = WidgetUpdater.isDay(context)
             return ComboData(
-                today.dayOfMonth, VietCalendar.lunarOf(today).day, today.monthValue, today.year, monthName,
+                today.dayOfMonth, VietCalendar.lunarOf(today).day, today.monthValue, today.year, monthName, pct, charging,
                 Math.round(weather.tempC).toString() + "°", context.getString(condition.labelRes(day)), iconFor(condition, day)
             )
         }
@@ -171,6 +268,7 @@ class ComboWidgetProvider : AppWidgetProvider() {
 
             fun size(id: Int, dp: Float) = views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, dp)
             size(R.id.combo_time, m.time)
+            size(R.id.combo_battery, m.battery)
             size(R.id.combo_month, m.month)
             size(R.id.combo_lunar_label, lunarLabelSp)
             size(R.id.combo_solar_label, solarLabelSp)
@@ -179,13 +277,24 @@ class ComboWidgetProvider : AppWidgetProvider() {
             size(R.id.combo_temp, m.temp)
             size(R.id.combo_cond, m.cond)
 
+            if (d.batteryPct != null) {
+                views.setViewVisibility(R.id.combo_battery_box, View.VISIBLE)
+                views.setTextViewText(R.id.combo_battery, "${d.batteryPct}%")
+                val batBmp = makeBatteryBitmap(context, d.batteryPct, d.isCharging, m.batteryIconW, m.batteryIconH)
+                views.setImageViewBitmap(R.id.combo_battery_icon, batBmp)
+            } else {
+                views.setViewVisibility(R.id.combo_battery_box, View.GONE)
+            }
+
             val dividerPx = TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP,
                 m.dividerHeightDp.toFloat(),
                 context.resources.displayMetrics
             ).toInt().coerceAtLeast(18)
             // setViewLayoutHeight chỉ có từ Android 12 (API 31); máy cũ giữ chiều cao 38dp khai báo trong XML.
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) views.setViewLayoutHeight(R.id.combo_divider_line, dividerPx.toFloat(), TypedValue.COMPLEX_UNIT_PX)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                views.setViewLayoutHeight(R.id.combo_divider_line, dividerPx.toFloat(), TypedValue.COMPLEX_UNIT_PX)
+            }
 
             views.setTextViewText(R.id.combo_month, context.getString(R.string.combo_month_year, d.month, d.monthName, d.year))
             views.setTextViewText(R.id.combo_lunar_num, d.lunarDay.toString())
