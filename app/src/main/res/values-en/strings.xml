@@ -372,4 +372,9 @@
     <string name="note_lbl_weather_theme">About the weather theme</string>
     <string name="note_lbl_seconds">About showing seconds</string>
     <string name="note_lbl_motion">About motion effects</string>
+    <string name="widget_combo_label">Widget Premium: Combo</string>
+    <string name="widget_combo_desc">Large time, a calendar sheet with lunar and solar dates, and current weather</string>
+    <string name="btn_add_combo_widget">Add Combo widget</string>
+    <string name="combo_lunar">Lunar</string>
+    <string name="combo_solar">Solar</string>
 </resources>

@@ -291,6 +291,10 @@ private fun SettingsSheet(textPercent: Int, onTextPercent: (Int) -> Unit, onDism
                 onClick = { requestPinWidget(context, WeekWidgetProvider::class.java) },
                 modifier = Modifier.fillMaxWidth()
             ) { Text(stringResource(R.string.btn_add_week_widget)) }
+            Button(
+                onClick = { requestPinWidget(context, ComboWidgetProvider::class.java) },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(stringResource(R.string.btn_add_combo_widget)) }
             AppTextSizeCard(textPercent, onTextPercent)
             IconSwitchRow()
             AlertsRow()

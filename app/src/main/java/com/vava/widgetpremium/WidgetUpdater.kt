@@ -27,6 +27,7 @@ object WidgetUpdater {
         ClockWidgetProvider.updateAll(context)
         InfoWidgetProvider.updateAll(context)
         WeekWidgetProvider.updateAll(context)
+        ComboWidgetProvider.updateAll(context)
     }
 
     fun updateAll(context: Context) {

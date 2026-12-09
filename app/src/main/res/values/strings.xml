@@ -372,4 +372,9 @@
     <string name="note_lbl_weather_theme">Về giao diện thời tiết</string>
     <string name="note_lbl_seconds">Về hiển thị giây</string>
     <string name="note_lbl_motion">Về hiệu ứng chuyển động</string>
+    <string name="widget_combo_label">Widget Premium: Combo</string>
+    <string name="widget_combo_desc">Giờ lớn, tờ lịch ngày âm và dương, thời tiết hiện tại</string>
+    <string name="btn_add_combo_widget">Thêm widget Combo</string>
+    <string name="combo_lunar">Âm Lịch</string>
+    <string name="combo_solar">Dương Lịch</string>
 </resources>

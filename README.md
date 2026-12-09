@@ -14,7 +14,7 @@
 - **Thời tiết** theo vị trí hoặc thành phố bạn chọn: hiện tại, theo giờ và 7 ngày tới.
 - **Tình trạng máy:** mức pin và trạng thái sạc, nhiệt độ, RAM, dung lượng lưu trữ.
 - Cảnh báo nhẹ khi pin yếu hoặc máy nóng.
-- Kéo to nhỏ widget thì chữ và bố cục tự co giãn. Chạm vào từng phần để mở ứng dụng liên quan. Chạm dòng thời tiết để tải lại ngay (cần mạng; chưa chọn thành phố thì không làm gì). Có thêm widget "Lịch tuần" 4×2: giờ, ngày âm dương, thời tiết và dải bảy ngày kèm ngày âm.
+- Kéo to nhỏ widget thì chữ và bố cục tự co giãn. Chạm vào từng phần để mở ứng dụng liên quan. Chạm dòng thời tiết để tải lại ngay (cần mạng; chưa chọn thành phố thì không làm gì). Có thêm widget "Lịch tuần" 4×2: giờ, ngày âm dương, thời tiết và dải bảy ngày kèm ngày âm. Có thêm widget "Combo" 4×3 (kiểu kính tím): giờ lớn, tờ lịch ngày âm | ngày dương và ô thời tiết với biểu tượng tự vẽ (ban đêm trời quang là trăng); chưa chọn thành phố thì ô thời tiết chỉ nhắc chọn, không hiện số giả. Bố cục chia theo tỉ lệ nên giữ dáng khi kéo to nhỏ; chưa kiểm chứng trên máy thật.
 
 ### Lịch Việt trong ứng dụng
 - Xem ngày âm, can chi, tiết khí.
