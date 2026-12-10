@@ -256,7 +256,7 @@ class ComboWidgetProvider : AppWidgetProvider() {
             val colW = columnTextWidthDp(widthDp)
             val wxW = (weatherWidthDp(widthDp) - WX_PAD).coerceAtLeast(30f)
 
-            val labelSize = minOf(14.5f * k, textAvail * 0.28f / 1.15f, colW / 4.5f).coerceAtLeast(8.5f)
+            val labelSize = minOf(14.5f * k, textAvail * 0.28f / 1.15f, colW / 6.4f).coerceAtLeast(8.5f)
             val numberSize = minOf(30f * k, textAvail * 0.58f / 1.15f, colW / 1.45f).coerceAtLeast(12f)
             // Đường kẻ chỉ cao bằng hàng số và bắt đầu dưới hàng nhãn "Âm Lịch/Dương Lịch" (thấp hơn chữ nhãn).
             val dividerH = numberSize.toInt().coerceAtLeast(14)
@@ -280,7 +280,7 @@ class ComboWidgetProvider : AppWidgetProvider() {
         /** Tự co nhẹ cỡ chữ nhãn nếu chuỗi chữ dài (ví dụ "Dương Lịch" trên cột hẹp) để không mất chữ. */
         private fun fittedLabelSize(baseDp: Float, text: String, colWidthDp: Float): Float {
             if (text.isEmpty()) return baseDp
-            val approxWidth = text.length * baseDp * 0.68f
+            val approxWidth = text.length * baseDp * 0.64f
             if (approxWidth <= colWidthDp) return baseDp
             return (baseDp * (colWidthDp / approxWidth)).coerceAtLeast(8f)
         }

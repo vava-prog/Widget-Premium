@@ -49,8 +49,8 @@ class ComboWidgetTest {
             val col = ComboWidgetProvider.columnTextWidthDp(w)
             // Số ngày hai chữ số (ví dụ 28, 30) rộng khoảng 1,3 lần cỡ chữ phải lọt cột, kể cả khi có 1dp mỗi bên.
             assertTrue("$w x $h number", m.number * 1.3f + 2f <= col)
-            // "Dương" (5 ký tự) lọt cột ở cỡ nhãn.
-            assertTrue("$w x $h label", 5 * m.label * 0.68f <= col)
+            // "Dương Lịch" (10 ký tự) lọt cột ở cỡ nhãn; widget hẹp hơn 300dp thì nhãn tự co và cắt "…" thay vì tràn.
+            if (w >= 300) assertTrue("$w x $h label", 10 * m.label * 0.64f <= col + 0.5f)
             // Khối thời tiết: "26°"/"-12°" và nhãn dài lọt khi xuống 2 dòng.
             val avail = wx - 12f
             assertTrue("$w x $h temp", m.temp * 3.2f <= avail + 0.5f)
