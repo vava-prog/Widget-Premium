@@ -196,6 +196,24 @@ class ComboWidgetProvider : AppWidgetProvider() {
         private const val LOWER_PAD = 9f
         private const val BAND_WEIGHT = 1f
         private const val LOWER_WEIGHT = 3f
+        // Hàng dưới: lịch 1,14 : thời tiết 0,86 (lịch rộng hơn khoảng 7% so với chia đôi), khe giữa GAP = 4dp + 4dp.
+        private const val CAL_WEIGHT = 1.14f
+        private const val WX_WEIGHT = 0.86f
+        // Trong thẻ lịch: đệm ngang 4dp x2, đệm cột 2dp x2 mỗi cột, đường kẻ 2dp + lề 2dp x2.
+        private const val CAL_SIDE_PAD = 8f
+        private const val COL_PAD = 4f
+        private const val DIVIDER_SPACE = 6f
+        private const val WX_PAD = 12f
+
+        /** Chiều rộng (dp) khối lịch ở hàng dưới. */
+        internal fun calWidthDp(widthDp: Int): Float = (widthDp - 2 * PAD - GAP) * CAL_WEIGHT / (CAL_WEIGHT + WX_WEIGHT)
+
+        /** Chiều rộng (dp) khối thời tiết ở hàng dưới. */
+        internal fun weatherWidthDp(widthDp: Int): Float = (widthDp - 2 * PAD - GAP) * WX_WEIGHT / (CAL_WEIGHT + WX_WEIGHT)
+
+        /** Chiều rộng chữ (dp) mà mỗi cột Dương / Âm có được sau khi trừ đệm và đường kẻ. */
+        internal fun columnTextWidthDp(widthDp: Int): Float =
+            ((calWidthDp(widthDp) - CAL_SIDE_PAD - DIVIDER_SPACE) / 2f - COL_PAD).coerceAtLeast(24f)
 
         /** Cỡ chữ (dp), kích thước icon pin và chiều cao đường kẻ dọc, tính từ kích thước widget để luôn lọt khung. */
         internal data class Metrics(
@@ -234,8 +252,9 @@ class ComboWidgetProvider : AppWidgetProvider() {
             val bandH = tileBody * BAND_WEIGHT / (BAND_WEIGHT + LOWER_WEIGHT)
             val lowerH = tileBody * LOWER_WEIGHT / (BAND_WEIGHT + LOWER_WEIGHT)
             val textAvail = (lowerH - LOWER_PAD - LOTUS).coerceAtLeast(16f)
-            val tileW = (widthDp - 2 * PAD) / 2f - GAP / 2f
-            val colW = ((tileW - 14f) / 2f).coerceAtLeast(24f)
+            val tileW = calWidthDp(widthDp)
+            val colW = columnTextWidthDp(widthDp)
+            val wxW = (weatherWidthDp(widthDp) - WX_PAD).coerceAtLeast(30f)
 
             val labelSize = minOf(14.5f * k, textAvail * 0.28f / 1.15f, colW / 4.5f).coerceAtLeast(8.5f)
             val numberSize = minOf(30f * k, textAvail * 0.58f / 1.15f, colW / 1.45f).coerceAtLeast(12f)
@@ -251,8 +270,8 @@ class ComboWidgetProvider : AppWidgetProvider() {
                 month = minOf(15f * k, bandH * 0.65f, (tileW - 12f) / 7.2f).coerceAtLeast(9.5f),
                 label = labelSize,
                 number = numberSize,
-                temp = minOf(19f * k, bottomH * 0.21f),
-                cond = minOf(13f * k, bottomH * 0.15f).coerceAtLeast(9.5f),
+                temp = minOf(19f * k, bottomH * 0.21f, wxW / 3.2f).coerceAtLeast(10f),
+                cond = minOf(13f * k, bottomH * 0.15f, wxW / 5.2f).coerceAtLeast(9.5f),
                 dividerHeightDp = dividerH,
                 dividerTopMarginDp = dividerTop
             )
@@ -307,8 +326,7 @@ class ComboWidgetProvider : AppWidgetProvider() {
 
             val lunarLabelText = context.getString(R.string.combo_lunar)
             val solarLabelText = context.getString(R.string.combo_solar)
-            val tileW = (w - 2 * PAD) / 2f - GAP / 2f
-            val colW = ((tileW - 16f) / 2f).coerceAtLeast(24f)
+            val colW = columnTextWidthDp(w)
 
             // Hai nhãn cùng một cỡ chữ (lấy cỡ vừa cho nhãn dài hơn) để nhìn đều nhau.
             val lunarLabelSp = minOf(fittedLabelSize(m.label, lunarLabelText, colW), fittedLabelSize(m.label, solarLabelText, colW))

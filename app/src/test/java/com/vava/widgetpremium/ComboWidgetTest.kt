@@ -38,4 +38,23 @@ class ComboWidgetTest {
             assertTrue(m.label >= 8.5f && m.cond >= 9f)
         }
     }
+
+    @Test fun calendarIsAbout7PercentWiderAndColumnsFit() {
+        listOf(220 to 190, 250 to 200, 320 to 240, 400 to 300).forEach { (w, h) ->
+            val cal = ComboWidgetProvider.calWidthDp(w)
+            val wx = ComboWidgetProvider.weatherWidthDp(w)
+            assertEquals("$w", w - 20f - 8f, cal + wx, 0.01f)
+            assertEquals(0.57f, cal / (cal + wx), 0.001f)
+            val m = ComboWidgetProvider.metrics(w, h)
+            val col = ComboWidgetProvider.columnTextWidthDp(w)
+            // Số ngày hai chữ số (ví dụ 28, 30) rộng khoảng 1,3 lần cỡ chữ phải lọt cột, kể cả khi có 1dp mỗi bên.
+            assertTrue("$w x $h number", m.number * 1.3f + 2f <= col)
+            // "Dương" (5 ký tự) lọt cột ở cỡ nhãn.
+            assertTrue("$w x $h label", 5 * m.label * 0.68f <= col)
+            // Khối thời tiết: "26°"/"-12°" và nhãn dài lọt khi xuống 2 dòng.
+            val avail = wx - 12f
+            assertTrue("$w x $h temp", m.temp * 3.2f <= avail + 0.5f)
+            assertTrue("$w x $h cond", m.cond * 5.2f <= avail + 0.5f || m.cond <= 9.5f)
+        }
+    }
 }
