@@ -376,6 +376,8 @@
     <string name="widget_combo_desc">Large time, a calendar sheet with lunar and solar dates, and current weather</string>
     <string name="btn_add_combo_widget">Add Combo widget</string>
     <string name="combo_lunar">Lunar Calendar</string>
+    <string name="combo_lunar_month">Month %1$d</string>
+    <string name="combo_lunar_month_leap">Month %1$d (leap)</string>
     <string name="combo_solar">Solar Calendar</string>
     <string name="combo_month_year" formatted="true">%2$s %3$d</string>
 </resources>

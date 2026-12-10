@@ -376,6 +376,8 @@
     <string name="widget_combo_desc">Giờ lớn, tờ lịch ngày âm và dương, thời tiết hiện tại</string>
     <string name="btn_add_combo_widget">Thêm widget Combo</string>
     <string name="combo_lunar">Âm Lịch</string>
+    <string name="combo_lunar_month">Tháng %1$d</string>
+    <string name="combo_lunar_month_leap">Tháng %1$d nhuận</string>
     <string name="combo_solar">Dương Lịch</string>
     <string name="combo_month_year" formatted="true">Tháng %1$d, %3$d</string>
 </resources>

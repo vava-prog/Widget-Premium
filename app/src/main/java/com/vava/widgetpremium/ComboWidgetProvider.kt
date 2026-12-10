@@ -224,6 +224,7 @@ class ComboWidgetProvider : AppWidgetProvider() {
             val month: Float,
             val label: Float,
             val number: Float,
+            val lunarMonth: Float,
             val temp: Float,
             val cond: Float,
             val dividerHeightDp: Int,
@@ -256,8 +257,10 @@ class ComboWidgetProvider : AppWidgetProvider() {
             val colW = columnTextWidthDp(widthDp)
             val wxW = (weatherWidthDp(widthDp) - WX_PAD).coerceAtLeast(30f)
 
-            val labelSize = minOf(14.5f * k, textAvail * 0.28f / 1.15f, colW / 6.4f).coerceAtLeast(8.5f)
-            val numberSize = minOf(30f * k, textAvail * 0.58f / 1.15f, colW / 1.45f).coerceAtLeast(12f)
+            // Cột Âm có thêm dòng "Tháng N": nhãn + số + dòng tháng chia nhau chiều cao vùng số (textAvail).
+            val labelSize = minOf(14.5f * k, textAvail * 0.25f / 1.15f, colW / 6.4f).coerceAtLeast(8.5f)
+            val numberSize = minOf(30f * k, textAvail * 0.50f / 1.15f, colW / 1.45f).coerceAtLeast(12f)
+            val lunarMonthSize = minOf(14f * k, textAvail * 0.20f / 1.15f, colW / 4.6f).coerceAtLeast(8f)
             // Đường kẻ chỉ cao bằng hàng số và bắt đầu dưới hàng nhãn "Âm Lịch/Dương Lịch" (thấp hơn chữ nhãn).
             val dividerH = numberSize.toInt().coerceAtLeast(14)
             val dividerTop = (labelSize * 1.15f).toInt().coerceAtLeast(8)
@@ -270,6 +273,7 @@ class ComboWidgetProvider : AppWidgetProvider() {
                 month = minOf(15f * k, bandH * 0.65f, (tileW - 12f) / 7.2f).coerceAtLeast(9.5f),
                 label = labelSize,
                 number = numberSize,
+                lunarMonth = lunarMonthSize,
                 temp = minOf(19f * k, bottomH * 0.21f, wxW / 3.2f).coerceAtLeast(10f),
                 cond = minOf(13f * k, bottomH * 0.15f, wxW / 5.2f).coerceAtLeast(9.5f),
                 dividerHeightDp = dividerH,
@@ -297,7 +301,7 @@ class ComboWidgetProvider : AppWidgetProvider() {
 
         /** Dữ liệu hiển thị của widget; đổi giá trị ở đây là đổi chữ trên widget. */
         data class ComboData(
-            val solarDay: Int, val lunarDay: Int, val month: Int, val year: Int, val monthName: String,
+            val solarDay: Int, val lunarDay: Int, val lunarMonth: Int, val lunarLeap: Boolean, val month: Int, val year: Int, val monthName: String,
             val batteryPct: Int?, val isCharging: Boolean, val temp: String?, val condition: String?,
             @androidx.annotation.DrawableRes val icon: Int?
         )
@@ -305,16 +309,17 @@ class ComboWidgetProvider : AppWidgetProvider() {
         internal fun dataFor(context: Context, today: LocalDate): ComboData {
             val weather = WeatherStore.cached(context)
             val monthName = today.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
+            val lunar = VietCalendar.lunarOf(today)
             val snap = BatteryRepository.read(context)
             val pct = snap?.percent
             val charging = snap?.state == ChargeState.CHARGING
             if (weather == null) {
-                return ComboData(today.dayOfMonth, VietCalendar.lunarOf(today).day, today.monthValue, today.year, monthName, pct, charging, null, null, null)
+                return ComboData(today.dayOfMonth, lunar.day, lunar.month, lunar.isLeap, today.monthValue, today.year, monthName, pct, charging, null, null, null)
             }
             val condition = Condition.fromWmo(weather.code)
             val day = WidgetUpdater.isDay(context)
             return ComboData(
-                today.dayOfMonth, VietCalendar.lunarOf(today).day, today.monthValue, today.year, monthName, pct, charging,
+                today.dayOfMonth, lunar.day, lunar.month, lunar.isLeap, today.monthValue, today.year, monthName, pct, charging,
                 Math.round(weather.tempC).toString() + "°", context.getString(condition.labelRes(day)), iconFor(condition, day)
             )
         }
@@ -339,6 +344,7 @@ class ComboWidgetProvider : AppWidgetProvider() {
             size(R.id.combo_lunar_label, lunarLabelSp)
             size(R.id.combo_solar_label, solarLabelSp)
             size(R.id.combo_lunar_num, m.number)
+            size(R.id.combo_lunar_month, m.lunarMonth)
             size(R.id.combo_solar_num, m.number)
             size(R.id.combo_temp, m.temp)
             size(R.id.combo_cond, m.cond)
@@ -353,6 +359,10 @@ class ComboWidgetProvider : AppWidgetProvider() {
 
             views.setTextViewText(R.id.combo_month, context.getString(R.string.combo_month_year, d.month, d.monthName, d.year))
             views.setTextViewText(R.id.combo_lunar_num, d.lunarDay.toString())
+            views.setTextViewText(
+                R.id.combo_lunar_month,
+                context.getString(if (d.lunarLeap) R.string.combo_lunar_month_leap else R.string.combo_lunar_month, d.lunarMonth)
+            )
             views.setTextViewText(R.id.combo_solar_num, d.solarDay.toString())
             if (d.icon != null) {
                 views.setViewVisibility(R.id.combo_icon, View.VISIBLE)

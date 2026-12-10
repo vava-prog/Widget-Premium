@@ -33,7 +33,7 @@ class ComboWidgetTest {
             val bottomH = inner * 1.3f / 2.3f
             val lowerH = (bottomH - 16f) * 3f / 4f // trừ khe trên 6dp và dải đỏ 10dp; thân lịch còn trừ đệm 8dp và hoa sen 18dp
             // Nhãn + số ngày (cao khoảng 1,15 lần cỡ chữ) phải lọt vào phần thân lịch, trừ hoa sen và đệm.
-            assertTrue("$w x $h", (m.label + m.number) * 1.15f <= lowerH - 26f + 0.5f)
+            assertTrue("$w x $h", (m.label + m.number + m.lunarMonth) * 1.15f <= lowerH - 26f + 0.5f)
             assertTrue(m.month * 1.2f <= (bottomH - 16f) / 4f + 6f)
             assertTrue(m.label >= 8.5f && m.cond >= 9f)
         }
@@ -49,6 +49,8 @@ class ComboWidgetTest {
             val col = ComboWidgetProvider.columnTextWidthDp(w)
             // Số ngày hai chữ số (ví dụ 28, 30) rộng khoảng 1,3 lần cỡ chữ phải lọt cột, kể cả khi có 1dp mỗi bên.
             assertTrue("$w x $h number", m.number * 1.3f + 2f <= col)
+            // "Tháng 12 nhuận" không cần vừa một dòng ở cỡ lớn, nhưng "Tháng 12" (7 ký tự) phải lọt cột.
+            assertTrue("$w x $h lunar month", 7 * m.lunarMonth * 0.62f <= col + 0.5f || m.lunarMonth <= 8f)
             // "Dương Lịch" (10 ký tự) lọt cột ở cỡ nhãn; widget hẹp hơn 300dp thì nhãn tự co và cắt "…" thay vì tràn.
             if (w >= 300) assertTrue("$w x $h label", 10 * m.label * 0.64f <= col + 0.5f)
             // Khối thời tiết: "26°"/"-12°" và nhãn dài lọt khi xuống 2 dòng.
