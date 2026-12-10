@@ -14,7 +14,8 @@ class BatteryTest {
     @Test fun percentFromLevelAndScale() {
         assertEquals(100, BatteryParser.percentOf(100, 100))
         assertEquals(99, BatteryParser.percentOf(99, 100))
-        assertEquals(50, BatteryParser.percentOf(127, 255))
+        assertEquals(50, BatteryParser.percentOf(128, 255))
+        assertEquals(49, BatteryParser.percentOf(127, 255))
         assertEquals(0, BatteryParser.percentOf(0, 100))
         assertEquals(1, BatteryParser.percentOf(1, 100))
     }
