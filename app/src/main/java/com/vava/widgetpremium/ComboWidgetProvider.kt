@@ -192,13 +192,13 @@ class ComboWidgetProvider : AppWidgetProvider() {
         private const val BOTTOM_WEIGHT = 1.3f
         private const val TILE_TOP_MARGIN = 6f
         private const val TILE_STRIP = 10f
-        private const val LOTUS = 18f
+        private const val LOTUS = 16f
         private const val LOWER_PAD = 9f
         private const val LOTUS_MARGIN = 2f
         // Đệm 1dp dưới nhãn, 1dp trên + 1dp dưới số: tổng đệm dọc của một cột.
         private const val TEXT_PADS = 3f
         private const val BAND_WEIGHT = 1f
-        private const val LOWER_WEIGHT = 3f
+        private const val LOWER_WEIGHT = 3.6f
         // Hàng dưới: lịch 1,14 : thời tiết 0,86 (lịch rộng hơn khoảng 7% so với chia đôi), khe giữa GAP = 4dp + 4dp.
         private const val CAL_WEIGHT = 1.14f
         private const val WX_WEIGHT = 0.86f
@@ -264,7 +264,7 @@ class ComboWidgetProvider : AppWidgetProvider() {
             // Cột Âm có thêm dòng "Tháng N": nhãn + số + dòng tháng chia nhau chiều cao vùng số (textAvail).
             val labelSize = minOf(14.5f * k, textAvail * 0.25f / 1.2f, colW / 6.4f).coerceAtLeast(8.5f)
             val numberSize = minOf(30f * k, textAvail * 0.50f / 1.2f, colW / 1.45f).coerceAtLeast(12f)
-            val lunarMonthSize = minOf(14f * k, textAvail * 0.20f / 1.2f, colW / 4.6f).coerceAtLeast(8f)
+            val lunarMonthSize = minOf(14f * k, textAvail * 0.20f / 1.2f, colW / 4.6f).coerceAtLeast(7.5f)
             // Đường kẻ chỉ cao bằng hàng số và bắt đầu dưới hàng nhãn "Âm Lịch/Dương Lịch" (thấp hơn chữ nhãn).
             val dividerH = numberSize.toInt().coerceAtLeast(14)
             val dividerTop = (labelSize * 1.15f).toInt().coerceAtLeast(8)

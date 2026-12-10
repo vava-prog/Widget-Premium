@@ -136,7 +136,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_weight="3"
+                        android:layout_weight="3.6"
                         android:background="@drawable/combo_cal_bottom"
                         android:orientation="vertical"
                         android:paddingBottom="5dp"
@@ -270,7 +270,7 @@
                         <ImageView
                             android:id="@+id/combo_lotus"
                             android:layout_width="match_parent"
-                            android:layout_height="18dp"
+                            android:layout_height="16dp"
                             android:layout_marginTop="2dp"
                             android:importantForAccessibility="no"
                             android:scaleType="fitCenter"
