@@ -43,7 +43,14 @@ class InfoWidgetProvider : AppWidgetProvider() {
             updateAll(context)
             DeviceAlerts.check(context)
         }
+        BatteryWatcher.sync(context)
     }
+
+    override fun onEnabled(context: Context) = BatteryWatcher.sync(context)
+
+    override fun onDisabled(context: Context) = BatteryWatcher.sync(context)
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) = BatteryWatcher.sync(context)
 
     companion object {
         /** Hành động riêng: chạm dòng thời tiết trên widget để tải lại ngay. */

@@ -2,9 +2,6 @@ package com.vava.widgetpremium
 
 import android.app.ActivityManager
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.os.BatteryManager
 import android.os.Environment
 import android.os.StatFs
 
@@ -13,18 +10,8 @@ data class UsageInfo(val usedBytes: Long, val totalBytes: Long)
 
 /** Đọc thông số máy. Mục nào máy không cung cấp thì trả null để widget ẩn đi, không hiện số giả. */
 object DeviceStats {
-    fun battery(context: Context): BatteryInfo? {
-        val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return null
-        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
-        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
-        if (level < 0 || scale <= 0) return null
-        val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
-        val charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
-            status == BatteryManager.BATTERY_STATUS_FULL
-        val rawTemp = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0)
-        val temp = if (rawTemp > 0) rawTemp / 10f else null
-        return BatteryInfo(level * 100 / scale, charging, temp)
-    }
+    fun battery(context: Context): BatteryInfo? =
+        BatteryRepository.read(context)?.let { BatteryInfo(it.percent, it.charging, it.tempC) }
 
     fun ram(context: Context): UsageInfo? {
         val manager = context.getSystemService(ActivityManager::class.java) ?: return null

@@ -5,13 +5,11 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
-import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
@@ -41,7 +39,14 @@ class ComboWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action in REFRESH_ACTIONS) updateAll(context)
+        BatteryWatcher.sync(context)
     }
+
+    override fun onEnabled(context: Context) = BatteryWatcher.sync(context)
+
+    override fun onDisabled(context: Context) = BatteryWatcher.sync(context)
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) = BatteryWatcher.sync(context)
 
     companion object {
         private val REFRESH_ACTIONS = setOf(
@@ -72,19 +77,37 @@ class ComboWidgetProvider : AppWidgetProvider() {
             manager.updateAppWidget(id, views)
         }
 
-        /** Lấy trạng thái pin hiện tại (% pin và đang sạc hay không). */
-        internal fun batteryState(context: Context): Pair<Int?, Boolean> {
-            val sticky = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-            val status = sticky?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
-            val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
-            val level = sticky?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-            val scale = sticky?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-            if (level >= 0 && scale > 0) {
-                return ((level * 100f) / scale).toInt().coerceIn(0, 100) to isCharging
+        /**
+         * Cập nhật riêng cụm pin (chữ %, màu, icon) bằng partiallyUpdateAppWidget, không dựng lại cả widget.
+         * Lỗi thì vẽ lại toàn bộ.
+         */
+        fun updateBattery(context: Context, snap: BatterySnapshot) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, ComboWidgetProvider::class.java))
+            for (id in ids) {
+                try {
+                    val (w, h) = WidgetBackground.sizeDp(context, manager, id, 250, 188)
+                    val partial = RemoteViews(context.packageName, R.layout.widget_combo)
+                    applyBattery(context, partial, metrics(w, h), snap.percent, snap.state == ChargeState.CHARGING)
+                    manager.partiallyUpdateAppWidget(id, partial)
+                } catch (t: Throwable) {
+                    android.util.Log.e("WidgetPremium", "Cập nhật riêng pin lỗi, vẽ lại cả widget", t)
+                    update(context, manager, id)
+                }
             }
-            val bm = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
-            val cap = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1
-            return (if (cap in 0..100) cap else null) to isCharging
+        }
+
+        /** Ghi chữ %, màu theo mức pin và icon pin (có tia sét khi đang sạc) vào [views]; không có số liệu thì ẩn cụm pin. */
+        private fun applyBattery(context: Context, views: RemoteViews, m: Metrics, pct: Int?, charging: Boolean) {
+            if (pct == null) {
+                views.setViewVisibility(R.id.combo_battery_box, View.GONE)
+                return
+            }
+            val color = BatteryColors.of(BatteryTier.of(pct), charging)
+            views.setViewVisibility(R.id.combo_battery_box, View.VISIBLE)
+            views.setTextViewText(R.id.combo_battery, "$pct%")
+            views.setTextColor(R.id.combo_battery, color)
+            views.setImageViewBitmap(R.id.combo_battery_icon, makeBatteryBitmap(context, pct, charging, m.batteryIconW, m.batteryIconH))
         }
 
         /** Vẽ bitmap biểu tượng pin ngang động theo % pin (không phụ thuộc file drawable ngoài). */
@@ -123,11 +146,7 @@ class ComboWidgetProvider : AppWidgetProvider() {
             if (fillW > 0f) {
                 val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     style = Paint.Style.FILL
-                    color = when {
-                        isCharging -> Color.parseColor("#69F0AE")
-                        percent <= 15 -> Color.parseColor("#FF5252")
-                        else -> Color.WHITE
-                    }
+                    color = BatteryColors.of(BatteryTier.of(percent), isCharging)
                 }
                 val fillRect = RectF(
                     bodyRect.left + innerPad,
@@ -137,7 +156,29 @@ class ComboWidgetProvider : AppWidgetProvider() {
                 )
                 canvas.drawRoundRect(fillRect, (radius * 0.6f).coerceAtLeast(1.5f), (radius * 0.6f).coerceAtLeast(1.5f), fillPaint)
             }
+            if (isCharging) drawBolt(canvas, bodyRect)
             return bmp
+        }
+
+        /** Tia sét trắng viền tối ở giữa thân pin, báo đang sạc. */
+        private fun drawBolt(canvas: Canvas, body: RectF) {
+            val cx = body.centerX()
+            val cy = body.centerY()
+            val bh = body.height() * 0.78f
+            val bw = bh * 0.55f
+            val path = android.graphics.Path().apply {
+                moveTo(cx + bw * 0.15f, cy - bh / 2f)
+                lineTo(cx - bw / 2f, cy + bh * 0.08f)
+                lineTo(cx - bw * 0.02f, cy + bh * 0.08f)
+                lineTo(cx - bw * 0.15f, cy + bh / 2f)
+                lineTo(cx + bw / 2f, cy - bh * 0.08f)
+                lineTo(cx + bw * 0.02f, cy - bh * 0.08f)
+                close()
+            }
+            canvas.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE; strokeWidth = (body.height() * 0.06f).coerceAtLeast(1f); color = 0xAA000000.toInt()
+            })
+            canvas.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = Color.WHITE })
         }
 
         /** Hệ số co giãn theo kích thước widget so với cỡ chuẩn 250x188 dp. */
@@ -245,7 +286,9 @@ class ComboWidgetProvider : AppWidgetProvider() {
         internal fun dataFor(context: Context, today: LocalDate): ComboData {
             val weather = WeatherStore.cached(context)
             val monthName = today.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
-            val (pct, charging) = batteryState(context)
+            val snap = BatteryRepository.read(context)
+            val pct = snap?.percent
+            val charging = snap?.state == ChargeState.CHARGING
             if (weather == null) {
                 return ComboData(today.dayOfMonth, VietCalendar.lunarOf(today).day, today.monthValue, today.year, monthName, pct, charging, null, null, null)
             }
@@ -282,14 +325,7 @@ class ComboWidgetProvider : AppWidgetProvider() {
             size(R.id.combo_temp, m.temp)
             size(R.id.combo_cond, m.cond)
 
-            if (d.batteryPct != null) {
-                views.setViewVisibility(R.id.combo_battery_box, View.VISIBLE)
-                views.setTextViewText(R.id.combo_battery, "${d.batteryPct}%")
-                val batBmp = makeBatteryBitmap(context, d.batteryPct, d.isCharging, m.batteryIconW, m.batteryIconH)
-                views.setImageViewBitmap(R.id.combo_battery_icon, batBmp)
-            } else {
-                views.setViewVisibility(R.id.combo_battery_box, View.GONE)
-            }
+            applyBattery(context, views, m, d.batteryPct, d.isCharging)
 
             // setViewLayoutHeight/Margin chỉ có từ Android 12 (API 31); máy cũ giữ kích thước khai báo trong XML.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
