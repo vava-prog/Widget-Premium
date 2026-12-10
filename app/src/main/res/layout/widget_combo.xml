@@ -42,7 +42,7 @@
                     android:shadowDy="2"
                     android:shadowRadius="4"
                     android:textColor="#FFFFFFFF"
-                    android:textSize="56sp"
+                    android:textSize="56dp"
                     android:textStyle="bold" />
 
                 <LinearLayout
@@ -66,7 +66,7 @@
                         android:shadowRadius="3"
                         android:text="85%"
                         android:textColor="#FFFFFFFF"
-                        android:textSize="16sp"
+                        android:textSize="16dp"
                         android:textStyle="bold" />
 
                     <ImageView
@@ -129,7 +129,7 @@
                             android:shadowRadius="2.5"
                             android:text="Tháng 12, 2026"
                             android:textColor="#FFFFFFFF"
-                            android:textSize="14.5sp"
+                            android:textSize="14.5dp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -176,7 +176,7 @@
                                     android:shadowRadius="1.2"
                                     android:text="@string/combo_solar"
                                     android:textColor="#1F184B"
-                                    android:textSize="14.5sp"
+                                    android:textSize="14.5dp"
                                     android:textStyle="bold" />
 
                                 <TextView
@@ -194,7 +194,7 @@
                                     android:shadowRadius="1"
                                     android:text="15"
                                     android:textColor="#1E1A4F"
-                                    android:textSize="30sp"
+                                    android:textSize="30dp"
                                     android:textStyle="bold" />
                             </LinearLayout>
 
@@ -231,7 +231,7 @@
                                     android:shadowRadius="1.2"
                                     android:text="@string/combo_lunar"
                                     android:textColor="#1F184B"
-                                    android:textSize="14.5sp"
+                                    android:textSize="14.5dp"
                                     android:textStyle="bold" />
 
                                 <TextView
@@ -249,7 +249,7 @@
                                     android:shadowRadius="1"
                                     android:text="24"
                                     android:textColor="#B3261E"
-                                    android:textSize="30sp"
+                                    android:textSize="30dp"
                                     android:textStyle="bold" />
 
                                 <TextView
@@ -262,7 +262,7 @@
                                     android:maxLines="1"
                                     android:text="Tháng 9"
                                     android:textColor="#B3261E"
-                                    android:textSize="14sp"
+                                    android:textSize="14dp"
                                     android:textStyle="bold" />
                             </LinearLayout>
                         </LinearLayout>
@@ -333,7 +333,7 @@
                     android:shadowRadius="2"
                     android:text="27°"
                     android:textColor="#FFFFFFFF"
-                    android:textSize="19sp"
+                    android:textSize="19dp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -351,7 +351,7 @@
                     android:shadowRadius="2"
                     android:text="Có mây"
                     android:textColor="#FFFFFFFF"
-                    android:textSize="13sp"
+                    android:textSize="13dp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
