@@ -188,12 +188,15 @@ class ComboWidgetProvider : AppWidgetProvider() {
         // Các hằng số này phải khớp res/layout/widget_combo.xml (đệm ngoài, khe, tỉ lệ weight, dải đỏ, hoa sen).
         private const val PAD = 10f
         private const val GAP = 8f
-        private const val TOP_WEIGHT = 1f
+        private const val TOP_WEIGHT = 0.8f
         private const val BOTTOM_WEIGHT = 1.3f
         private const val TILE_TOP_MARGIN = 6f
         private const val TILE_STRIP = 10f
         private const val LOTUS = 18f
         private const val LOWER_PAD = 9f
+        private const val LOTUS_MARGIN = 2f
+        // Đệm 1dp dưới nhãn, 1dp trên + 1dp dưới số: tổng đệm dọc của một cột.
+        private const val TEXT_PADS = 3f
         private const val BAND_WEIGHT = 1f
         private const val LOWER_WEIGHT = 3f
         // Hàng dưới: lịch 1,14 : thời tiết 0,86 (lịch rộng hơn khoảng 7% so với chia đôi), khe giữa GAP = 4dp + 4dp.
@@ -235,7 +238,8 @@ class ComboWidgetProvider : AppWidgetProvider() {
             val inner = heightDp - 2 * PAD - GAP
             val pillH = inner * TOP_WEIGHT / (TOP_WEIGHT + BOTTOM_WEIGHT)
             // Nhường ~52dp cho cụm %pin + icon pin bên cạnh "HH:mm"; chiều cao chữ không quá 72% chiều cao khung.
-            return minOf(62f * scale(widthDp, heightDp), (widthDp - 2 * PAD - 72f) / 2.7f, pillH * 0.72f).coerceAtLeast(20f)
+            return // Giờ nhỏ hơn bản trước 20% (62 -> 49,6dp), khung giờ thấp hơn tương ứng.
+            minOf(49.6f * scale(widthDp, heightDp), (widthDp - 2 * PAD - 72f) / 3.375f, pillH * 0.65f).coerceAtLeast(16f)
         }
 
         internal fun batterySizeDp(widthDp: Int, heightDp: Int, timeDp: Float): Float {
@@ -252,15 +256,15 @@ class ComboWidgetProvider : AppWidgetProvider() {
             val tileBody = bottomH - TILE_TOP_MARGIN - TILE_STRIP
             val bandH = tileBody * BAND_WEIGHT / (BAND_WEIGHT + LOWER_WEIGHT)
             val lowerH = tileBody * LOWER_WEIGHT / (BAND_WEIGHT + LOWER_WEIGHT)
-            val textAvail = (lowerH - LOWER_PAD - LOTUS).coerceAtLeast(16f)
+            val textAvail = (lowerH - LOWER_PAD - LOTUS - LOTUS_MARGIN - TEXT_PADS).coerceAtLeast(16f)
             val tileW = calWidthDp(widthDp)
             val colW = columnTextWidthDp(widthDp)
             val wxW = (weatherWidthDp(widthDp) - WX_PAD).coerceAtLeast(30f)
 
             // Cột Âm có thêm dòng "Tháng N": nhãn + số + dòng tháng chia nhau chiều cao vùng số (textAvail).
-            val labelSize = minOf(14.5f * k, textAvail * 0.25f / 1.15f, colW / 6.4f).coerceAtLeast(8.5f)
-            val numberSize = minOf(30f * k, textAvail * 0.50f / 1.15f, colW / 1.45f).coerceAtLeast(12f)
-            val lunarMonthSize = minOf(14f * k, textAvail * 0.20f / 1.15f, colW / 4.6f).coerceAtLeast(8f)
+            val labelSize = minOf(14.5f * k, textAvail * 0.25f / 1.2f, colW / 6.4f).coerceAtLeast(8.5f)
+            val numberSize = minOf(30f * k, textAvail * 0.50f / 1.2f, colW / 1.45f).coerceAtLeast(12f)
+            val lunarMonthSize = minOf(14f * k, textAvail * 0.20f / 1.2f, colW / 4.6f).coerceAtLeast(8f)
             // Đường kẻ chỉ cao bằng hàng số và bắt đầu dưới hàng nhãn "Âm Lịch/Dương Lịch" (thấp hơn chữ nhãn).
             val dividerH = numberSize.toInt().coerceAtLeast(14)
             val dividerTop = (labelSize * 1.15f).toInt().coerceAtLeast(8)

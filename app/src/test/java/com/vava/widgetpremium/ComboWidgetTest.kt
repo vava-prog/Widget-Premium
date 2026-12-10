@@ -14,10 +14,10 @@ class ComboWidgetTest {
     @Test fun timeFitsWidthEvenWhenWideAndShort() {
         // Rộng nhưng thấp: cỡ giờ theo chiều cao; hẹp nhưng cao: bị chặn bởi chiều rộng.
         val wide = ComboWidgetProvider.timeSizeDp(400, 120)
-        assertTrue(wide <= 64f * ComboWidgetProvider.scale(400, 120) + 0.01f)
+        assertTrue(wide <= 50f * ComboWidgetProvider.scale(400, 120) + 0.01f)
         val narrow = ComboWidgetProvider.timeSizeDp(180, 400)
-        assertTrue(narrow * 2.7f <= 180f - 40f + 0.01f)
-        assertTrue(ComboWidgetProvider.timeSizeDp(10, 10) >= 20f)
+        assertTrue(narrow * 3.375f <= 180f - 40f + 0.01f)
+        assertTrue(ComboWidgetProvider.timeSizeDp(10, 10) >= 16f)
     }
 
     @Test fun everyConditionHasAnIconAndNightClearIsNotSun() {
@@ -30,10 +30,11 @@ class ComboWidgetTest {
         listOf(220 to 190, 250 to 200, 320 to 240, 400 to 300).forEach { (w, h) ->
             val m = ComboWidgetProvider.metrics(w, h)
             val inner = h - 28f
-            val bottomH = inner * 1.3f / 2.3f
+            val bottomH = inner * 1.3f / 2.1f
             val lowerH = (bottomH - 16f) * 3f / 4f // trừ khe trên 6dp và dải đỏ 10dp; thân lịch còn trừ đệm 8dp và hoa sen 18dp
             // Nhãn + số ngày (cao khoảng 1,15 lần cỡ chữ) phải lọt vào phần thân lịch, trừ hoa sen và đệm.
-            assertTrue("$w x $h", (m.label + m.number + m.lunarMonth) * 1.15f <= lowerH - 26f + 0.5f)
+            // Trừ đệm trên/dưới 9dp, hoa sen 18dp + lề 2dp, đệm chữ 3dp: ba dòng của cột Âm không được bị che.
+            assertTrue("$w x $h", (m.label + m.number + m.lunarMonth) * 1.2f + 3f <= lowerH - 29f + 0.5f)
             assertTrue(m.month * 1.2f <= (bottomH - 16f) / 4f + 6f)
             assertTrue(m.label >= 8.5f && m.cond >= 9f)
         }
