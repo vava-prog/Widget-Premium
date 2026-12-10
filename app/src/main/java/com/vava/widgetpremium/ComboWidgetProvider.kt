@@ -238,8 +238,8 @@ class ComboWidgetProvider : AppWidgetProvider() {
             val inner = heightDp - 2 * PAD - GAP
             val pillH = inner * TOP_WEIGHT / (TOP_WEIGHT + BOTTOM_WEIGHT)
             // Nhường ~52dp cho cụm %pin + icon pin bên cạnh "HH:mm"; chiều cao chữ không quá 72% chiều cao khung.
-            return // Giờ nhỏ hơn bản trước 20% (62 -> 49,6dp), khung giờ thấp hơn tương ứng.
-            minOf(49.6f * scale(widthDp, heightDp), (widthDp - 2 * PAD - 72f) / 3.375f, pillH * 0.65f).coerceAtLeast(16f)
+            // Giờ nhỏ hơn bản trước 20% (62 -> 49,6dp), khung giờ thấp hơn tương ứng.
+            return minOf(49.6f * scale(widthDp, heightDp), (widthDp - 2 * PAD - 72f) / 3.375f, pillH * 0.65f).coerceAtLeast(16f)
         }
 
         internal fun batterySizeDp(widthDp: Int, heightDp: Int, timeDp: Float): Float {
